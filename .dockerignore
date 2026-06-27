@@ -1,0 +1,12 @@
+.env
+.env*.local
+node_modules
+client/node_modules
+dist
+client/dist
+evaluations
+.git
+.gitignore
+README.md
+*.log
+.DS_Store

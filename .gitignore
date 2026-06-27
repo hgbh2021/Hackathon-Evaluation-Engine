@@ -1,0 +1,32 @@
+# Environment & Secrets (NEVER COMMIT REAL KEYS)
+.env
+.env*.local
+*.env
+!.env.example
+
+# Dependencies
+node_modules/
+client/node_modules/
+
+# Production Builds
+dist/
+client/dist/
+build/
+
+# Application Data & Local Evaluations Storage
+evaluations/
+
+# Logs & Diagnostics
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Operating System & IDE Files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
