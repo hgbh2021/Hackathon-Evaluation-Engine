@@ -291,7 +291,7 @@ p {
 
 .container {
   width: 100%;
-  max-width: 1180px;
+  max-width: 1536px;
   margin: 0 auto;
   padding: 0 var(--space-xl);
 }
@@ -360,7 +360,7 @@ p {
 }
 
 .navbar-inner {
-  max-width: 1180px;
+  max-width: 1536px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -729,6 +729,9 @@ p {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  max-width: 100%;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .invest-strong_yes {
@@ -1143,6 +1146,9 @@ p {
   background: var(--bg-secondary);
   border-radius: var(--radius-md);
   margin-bottom: var(--space-sm);
+  min-height: auto;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .framework-component:last-child {

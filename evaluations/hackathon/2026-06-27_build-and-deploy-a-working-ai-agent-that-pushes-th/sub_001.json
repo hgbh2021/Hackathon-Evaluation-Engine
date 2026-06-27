@@ -1,0 +1,327 @@
+{
+  "submissionId": "sub_001",
+  "timestamp": "2026-06-27T06:09:36.619Z",
+  "criteriaScores": [
+    {
+      "criterion": "Problem Understanding",
+      "score": 7,
+      "original_score": 8,
+      "weight": 2,
+      "justification": "The submission clearly identifies a high-impact, quantified problem in the aviation maintenance sector where technicians waste 3 hours per shift cross-referencing manuals. It directly addresses the target audience and aligns perfectly with the industrial automation track of the hackathon.",
+      "adjustment_reason": "Sided with the challenger. While the submission quantifies the time-saving metric well, it treats aviation maintenance as a standard IT lookup task, failing to acknowledge the strict regulatory and safety-critical environment governed by aviation authorities.",
+      "was_adjusted": true,
+      "supporting_evidence": [
+        {
+          "quote": "In the industrial aviation sector, maintenance technicians waste up to 3 hours per shift cross-referencing diagnostic codes with thousands of pages of PDF manuals.",
+          "strength": "strong"
+        },
+        {
+          "quote": "This delays flight readiness and costs airlines millions in ground time.",
+          "strength": "moderate"
+        }
+      ],
+      "missing_evidence": [
+        "Acknowledge of regulatory constraints or safety-critical validation processes required when deploying AI tools in aviation maintenance."
+      ],
+      "claims_referenced": [
+        "c1"
+      ]
+    },
+    {
+      "criterion": "Solution Quality",
+      "score": 6,
+      "original_score": 7,
+      "weight": 2,
+      "justification": "The solution is logically sound, directly mapping the problem of manual search times to a RAG-based retrieval system using Amazon Bedrock and Amazon Q. It goes beyond simple retrieval by utilizing Amazon Nova Act to automate the compliance reporting process upon repair confirmation.",
+      "adjustment_reason": "Sided with the challenger. Claiming that RAG completely eliminates hallucinations is technically inaccurate and highly irresponsible in a safety-critical domain without demonstrating deterministic guardrails or human-in-the-loop validation.",
+      "was_adjusted": true,
+      "supporting_evidence": [
+        {
+          "quote": "When a technician inputs an error code from an aircraft engine, AeroFix autonomously retrieves the exact repair protocol.",
+          "strength": "strong"
+        },
+        {
+          "quote": "We implemented a Retrieval-Augmented Generation (RAG) architecture so the agent never hallucinates repair steps; it strictly grounds its answers in the official manuals.",
+          "strength": "strong"
+        },
+        {
+          "quote": "Furthermore, we used Amazon Nova Act to allow the agent to autonomously generate standard compliance reports and file them directly into the airline's database once the technician confirms the repair is complete.",
+          "strength": "strong"
+        }
+      ],
+      "missing_evidence": [
+        "Specific details on how the database integration is secured or structured.",
+        "Explanation of how the agent handles conflicting information or updates to the 10,000 pages of manuals."
+      ],
+      "claims_referenced": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8"
+      ]
+    },
+    {
+      "criterion": "Innovation & Creativity",
+      "score": 6,
+      "original_score": 6,
+      "weight": 1.5,
+      "justification": "AeroFix presents a highly practical application by combining standard RAG-based manual retrieval with Amazon Nova Act to automate compliance reporting. While the core concept of querying technical manuals via RAG is a common industry pattern, the integration of autonomous report filing adds a useful agentic workflow.",
+      "adjustment_reason": "Upheld original score. The integration of Amazon Nova Act for automated compliance reporting adds a practical agentic workflow, but the core RAG architecture remains a standard application of existing AWS APIs.",
+      "was_adjusted": false,
+      "supporting_evidence": [
+        {
+          "quote": "We implemented a Retrieval-Augmented Generation (RAG) architecture so the agent never hallucinates repair steps; it strictly grounds its answers in the official manuals.",
+          "strength": "moderate"
+        },
+        {
+          "quote": "Furthermore, we used Amazon Nova Act to allow the agent to autonomously generate standard compliance reports and file them directly into the airline's database once the technician confirms the repair is complete.",
+          "strength": "strong"
+        }
+      ],
+      "missing_evidence": [
+        "Details on what makes this approach uniquely innovative compared to existing enterprise search and RAG solutions already available in the aviation maintenance market.",
+        "Explanation of how the system handles conflicting or overlapping instructions across different manual versions or aircraft models."
+      ],
+      "claims_referenced": [
+        "c5",
+        "c6",
+        "c7",
+        "c8"
+      ]
+    },
+    {
+      "criterion": "Feasibility & Practicality",
+      "score": 5,
+      "original_score": 6,
+      "weight": 1.5,
+      "justification": "The proposed architecture leveraging Amazon Bedrock, Amazon Q, and Amazon Nova Act is highly feasible and utilizes standard AWS patterns for RAG and agentic workflows. However, the submission lacks critical details regarding database integration security, compliance with aviation standards, and operational cost estimates.",
+      "adjustment_reason": "Sided with the challenger. Proposing direct autonomous writes to heavily guarded, legacy airline databases without addressing write-access security, data integrity, or industry compliance standards makes deployment highly impractical.",
+      "was_adjusted": true,
+      "supporting_evidence": [
+        {
+          "quote": "We utilized Amazon Bedrock as our core foundation model infrastructure.",
+          "strength": "strong"
+        },
+        {
+          "quote": "We integrated Amazon Q to parse and ingest over 10,000 pages of highly technical Boeing and Airbus maintenance manuals.",
+          "strength": "moderate"
+        },
+        {
+          "quote": "We implemented a Retrieval-Augmented Generation (RAG) architecture so the agent never hallucinates repair steps; it strictly grounds its answers in the official manuals.",
+          "strength": "moderate"
+        },
+        {
+          "quote": "we used Amazon Nova Act to allow the agent to autonomously generate standard compliance reports and file them directly into the airline's database",
+          "strength": "weak"
+        }
+      ],
+      "missing_evidence": [
+        "Details on database integration protocols and security measures for airline databases.",
+        "Aviation compliance and safety validation procedures for AI-generated repair protocols.",
+        "Cost estimates for running RAG and agentic workflows at scale."
+      ],
+      "claims_referenced": [
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8"
+      ]
+    },
+    {
+      "criterion": "Completeness & Depth",
+      "score": 4,
+      "original_score": 4,
+      "weight": 1,
+      "justification": "The submission outlines a solid high-level architecture using AWS services to solve a clear problem, but it remains surface-level by failing to address safety-critical edge cases, failure modes, or user experience details. For an aviation maintenance tool, the lack of discussion on validation mechanisms or handling of ambiguous diagnostic codes represents a major gap.",
+      "adjustment_reason": "Upheld original score. The submission remains a high-level conceptual pitch that glosses over critical technical details, such as handling ambiguous codes, resolving manual conflicts, and evaluating RAG retrieval accuracy.",
+      "was_adjusted": false,
+      "supporting_evidence": [
+        {
+          "quote": "We implemented a Retrieval-Augmented Generation (RAG) architecture so the agent never hallucinates repair steps; it strictly grounds its answers in the official manuals.",
+          "strength": "moderate"
+        },
+        {
+          "quote": "Our solution is highly scalable, production-ready, and directly minimizes aircraft downtime.",
+          "strength": "weak"
+        }
+      ],
+      "missing_evidence": [
+        "Analysis of safety-critical edge cases, such as handling ambiguous error codes or conflicting instructions within the 10,000 pages of manuals.",
+        "Details on failure modes and error handling, particularly regarding database write failures or RAG retrieval misses.",
+        "Specific user experience considerations, such as how technicians verify the accuracy of the autonomously generated compliance reports before filing."
+      ],
+      "claims_referenced": [
+        "c5",
+        "c6",
+        "c7",
+        "c8"
+      ]
+    }
+  ],
+  "weightedScore": 5.81,
+  "overallFeedback": "AeroFix presents a highly practical use case for AWS services, combining Amazon Q and Amazon Nova Act to streamline aviation maintenance. However, the submission oversimplifies the safety-critical and highly regulated nature of aviation. Claiming zero hallucinations without presenting robust validation guardrails, and proposing direct database writes without addressing legacy integration or compliance standards, significantly limits its real-world feasibility. To succeed, the team must incorporate human-in-the-loop verification and rigorous security protocols.",
+  "verdict": "A promising agentic workflow that requires rigorous safety validation and realistic integration strategies to be viable in the aviation sector.",
+  "deepAnalysis": {
+    "claims": {
+      "extracted": [
+        {
+          "id": "c1",
+          "text": "Maintenance technicians waste up to 3 hours per shift cross-referencing diagnostic codes with PDF manuals.",
+          "type": "metric",
+          "location": "Problem section"
+        },
+        {
+          "id": "c2",
+          "text": "AeroFix is an autonomous AI diagnostic agent designed for industrial automation and maintenance.",
+          "type": "product",
+          "location": "Solution section"
+        },
+        {
+          "id": "c3",
+          "text": "AeroFix retrieves repair protocols based on aircraft engine error codes.",
+          "type": "product",
+          "location": "Solution section"
+        },
+        {
+          "id": "c4",
+          "text": "The project utilizes Amazon Bedrock as the core foundation model infrastructure.",
+          "type": "technical",
+          "location": "Technical Implementation section"
+        },
+        {
+          "id": "c5",
+          "text": "The project integrated Amazon Q to parse and ingest over 10,000 pages of Boeing and Airbus maintenance manuals.",
+          "type": "technical",
+          "location": "Technical Implementation section"
+        },
+        {
+          "id": "c6",
+          "text": "The project implemented a Retrieval-Augmented Generation (RAG) architecture.",
+          "type": "technical",
+          "location": "Technical Implementation section"
+        },
+        {
+          "id": "c7",
+          "text": "The agent uses Amazon Nova Act to autonomously generate standard compliance reports.",
+          "type": "technical",
+          "location": "Technical Implementation section"
+        },
+        {
+          "id": "c8",
+          "text": "The agent files compliance reports directly into the airline's database after technician confirmation.",
+          "type": "technical",
+          "location": "Technical Implementation section"
+        }
+      ],
+      "verified": [
+        {
+          "id": "c1",
+          "status": "credible",
+          "reason": "This is a self-reported industry metric provided as context for the problem statement."
+        },
+        {
+          "id": "c2",
+          "status": "credible",
+          "reason": "This is a clear definition of the product's purpose and target domain."
+        },
+        {
+          "id": "c3",
+          "status": "credible",
+          "reason": "This describes the core functional capability of the agent as stated in the solution section."
+        },
+        {
+          "id": "c4",
+          "status": "credible",
+          "reason": "The claim specifies the infrastructure provider (Amazon Bedrock) used for the foundation model."
+        },
+        {
+          "id": "c5",
+          "status": "credible",
+          "reason": "The claim provides specific data (10,000 pages) and the tool (Amazon Q) used for ingestion."
+        },
+        {
+          "id": "c6",
+          "status": "credible",
+          "reason": "The claim identifies the specific architectural pattern (RAG) used to ensure accuracy."
+        },
+        {
+          "id": "c7",
+          "status": "credible",
+          "reason": "The claim identifies the specific tool (Amazon Nova Act) used for the reporting feature."
+        },
+        {
+          "id": "c8",
+          "status": "credible",
+          "reason": "This describes the workflow integration for the compliance reporting feature."
+        }
+      ],
+      "summary": {
+        "credible": 8,
+        "unsubstantiated": 0,
+        "contradictory": 0,
+        "vague": 0
+      },
+      "totalClaims": 8
+    },
+    "challenges": [
+      {
+        "criterion": "Problem Understanding",
+        "original_score": 8,
+        "challenge": "While the submission successfully quantifies the time wasted by technicians (3 hours per shift), it treats aviation maintenance as a standard IT lookup task. It fails to acknowledge the highly regulated, safety-critical environment governed by aviation authorities (like the FAA or EASA). A true understanding of this problem space requires addressing the strict compliance and verification protocols inherent to aviation maintenance, making the score of 8/10 slightly too generous.",
+        "suggested_direction": "lower",
+        "confidence": "medium"
+      },
+      {
+        "criterion": "Solution Quality",
+        "original_score": 7,
+        "challenge": "The submission boldly claims that because of RAG, 'the agent never hallucinates repair steps.' In a safety-critical domain like aviation, claiming zero hallucinations without presenting any rigorous validation, deterministic guardrails, or human-in-the-loop verification is highly irresponsible and technically inaccurate. RAG mitigates but does not entirely eliminate hallucinations, especially when parsing complex, dense PDF manuals of up to 10,000 pages.",
+        "suggested_direction": "lower",
+        "confidence": "high"
+      },
+      {
+        "criterion": "Innovation & Creativity",
+        "original_score": 6,
+        "challenge": "The score of 6/10 is well-justified. Querying technical manuals using RAG is one of the most common patterns in modern LLM applications. While the integration of Amazon Nova Act to automate compliance reporting adds an agentic element, it remains a straightforward application of existing AWS APIs rather than a novel architectural breakthrough.",
+        "suggested_direction": "uphold",
+        "confidence": "high"
+      },
+      {
+        "criterion": "Feasibility & Practicality",
+        "original_score": 6,
+        "challenge": "A score of 6/10 is too high given the immense practical barriers to implementation. The solution proposes allowing an autonomous AI agent to 'file reports directly into the airline's database.' In reality, airline databases and maintenance logs are heavily guarded, legacy, or highly regulated systems (e.g., complying with ATA Spec 2000). The lack of any discussion on write-access security, data integrity, or regulatory approval makes the proposed deployment highly impractical.",
+        "suggested_direction": "lower",
+        "confidence": "high"
+      },
+      {
+        "criterion": "Completeness & Depth",
+        "original_score": 4,
+        "challenge": "The score of 4/10 is entirely accurate and should be upheld. The submission is a high-level conceptual pitch that completely glosses over critical technical details. There is no mention of how the system handles ambiguous diagnostic codes, how it resolves conflicting instructions between different manual versions, or how the RAG pipeline is evaluated for retrieval accuracy.",
+        "suggested_direction": "uphold",
+        "confidence": "high"
+      }
+    ],
+    "challengeMeta": {
+      "challenged_count": 3,
+      "upheld_count": 2
+    },
+    "keyGaps": [
+      "Lack of human-in-the-loop verification and deterministic guardrails to prevent hallucinations in safety-critical repair steps.",
+      "No discussion of compliance with aviation regulatory standards (such as FAA, EASA, or ATA Spec 2000).",
+      "Absence of secure database integration protocols for legacy airline maintenance systems."
+    ],
+    "evidenceSummary": {
+      "total_claims": 8,
+      "credible": 8,
+      "unsubstantiated": 0,
+      "contradictory": 0
+    }
+  },
+  "evaluationTime": 507703,
+  "tokenUsage": 19148,
+  "problemStatement": "Build and deploy a working AI agent that pushes the boundaries of what is possible using AWS's suite of AI services, including Amazon Bedrock or Amazon Nova Act. Your solution must clearly address a meaningful, real-world problem in one of three sectors: customer service, healthcare delivery, or industrial automation. We are evaluating based on creative use of AWS services, scalable and production-ready design, and the potential for commercial success"
+}

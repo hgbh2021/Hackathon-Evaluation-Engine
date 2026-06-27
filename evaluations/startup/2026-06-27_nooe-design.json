@@ -1,0 +1,495 @@
+{
+  "pitchId": "NOOE design",
+  "timestamp": "2026-06-27T06:48:42.742Z",
+  "frameworks": [
+    {
+      "framework": "RICE",
+      "components": {
+        "reach": {
+          "score": 7,
+          "reasoning": "The pitch clearly defines its target audience as 'modern professionals' and aims to be a 'global-first lifestyle brand.' The mention of 'strong early demand from international export markets' provides evidence of initial global reach beyond India. While specific market sizing for 'premium desk accessories, stationery, and travel luggage' for modern professionals globally is not provided, the demonstrated international traction suggests a significant addressable market and the ambition to capture it. The focus on an online retail model also inherently supports broad reach."
+        },
+        "impact": {
+          "score": 6,
+          "reasoning": "The pitch identifies a clear problem: 'The modern professional’s workspace is cluttered with cheap, uninspiring plastics.' NOOE aims to 'bridge the gap between utility and luxury by creating highly aesthetic, Scandinavian-inspired functional products.' This offers a significant qualitative improvement for users seeking premium, design-driven alternatives, moving beyond basic utility to an enhanced aesthetic and emotional experience. It addresses a 'vitamin' need rather than a critical 'painkiller,' but for its target demographic, the impact on workspace satisfaction and personal branding can be substantial. The pitch does not quantify the depth of this impact (e.g., how much more productive or happier users become)."
+        },
+        "confidence": {
+          "score": 8,
+          "reasoning": "The pitch provides strong, specific evidence for its current operations and traction. Key claims like incorporation date, revenue figures (₹2.39 crore), international expansion, team size (4 core employees), and previous funding from Anicut Capital are all explicitly stated and have been verified as credible. This data provides a solid foundation for assessing the current state of the business. The 'viral social media growth' is mentioned but lacks specific metrics, which is a minor gap. However, the financial and operational data are concrete."
+        },
+        "effort": {
+          "score": 7,
+          "reasoning": "The pitch indicates the company 'currently operate with a lean team of 4 core employees,' suggesting an efficient operational model for their current scale. As an online retailer focused on design and premium products, the 'effort to build an MVP' is not directly applicable as they are already operational and generating revenue. The effort for continued expansion and product development, given their existing infrastructure and lean team, appears manageable, especially with the proposed strategic investment. However, scaling a 'global-first lifestyle brand' in luxury goods inherently involves significant effort in design, supply chain, marketing, and logistics, which is not fully detailed in terms of future complexity."
+        }
+      },
+      "rice_score": 12,
+      "confidence_score": 8,
+      "justification": "The pitch provides a clear overview of NOOE Design's market positioning, current traction, and future aspirations. The RICE components are reasonably well-addressed, with strong evidence for Confidence due to verified financial and operational claims. Reach is supported by demonstrated international demand, and Impact addresses a clear qualitative need for its target audience. Effort is assessed based on the current lean operations, though the future scaling effort for a global luxury brand is acknowledged as complex. The overall confidence in this analysis is high due to the high credibility of the claims referenced.",
+      "evidence_cited": [
+        {
+          "quote": "We are NOOE, a design-driven online retailer focused on premium desk accessories, stationery, and travel luggage.",
+          "relevance": "Defines the company and its product focus, relevant for Impact and Effort."
+        },
+        {
+          "quote": "The modern professional’s workspace is cluttered with cheap, uninspiring plastics. We bridge the gap between utility and luxury by creating highly aesthetic, Scandinavian-inspired functional products for homes and offices.",
+          "relevance": "Highlights the problem and the proposed solution, central to Impact."
+        },
+        {
+          "quote": "We are not just selling products; we are building a global-first lifestyle brand.",
+          "relevance": "Indicates the ambition for Reach and brand positioning for Impact."
+        },
+        {
+          "quote": "For the financial year ending March 31, 2024, we generated a total revenue of ₹2.39 crore.",
+          "relevance": "Provides concrete financial traction, crucial for Confidence."
+        },
+        {
+          "quote": "We have successfully expanded beyond India, with strong early demand from international export markets proving our cross-border appeal.",
+          "relevance": "Demonstrates actual Reach and supports the 'global-first' claim."
+        },
+        {
+          "quote": "We currently operate with a lean team of 4 core employees and have previously raised capital from investors including Anicut Capital.",
+          "relevance": "Indicates operational efficiency (Effort) and prior investor validation (Confidence)."
+        },
+        {
+          "quote": "Based on our rapid brand expansion, our high-margin luxury positioning, and our viral social media growth, we are raising this round at a valuation of ₹250 crore.",
+          "relevance": "Mentions 'rapid brand expansion' and 'viral social media growth' as indicators of Reach and market acceptance, contributing to Confidence."
+        }
+      ],
+      "claims_referenced": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9"
+      ],
+      "original_confidence": 8,
+      "adjusted_confidence": 7,
+      "was_adjusted": true,
+      "adjustment_reason": "The challenge correctly highlights that while current claims are credible, the leap to a 'global-first lifestyle brand' with a lean team introduces significant uncertainty regarding future impact and reach, warranting a slight reduction in confidence for the analysis of future potential."
+    },
+    {
+      "framework": "Market Viability",
+      "components": {
+        "tam": {
+          "assessment": "The pitch broadly defines the Total Addressable Market (TAM) as encompassing global premium desk accessories, stationery, and travel luggage, targeting the 'modern professional' and aspiring to be a 'global-first lifestyle brand'. While the concept of a global market for design-driven lifestyle products is vast, the pitch does not provide any quantitative sizing for this market, nor does it offer any data to support its scale.",
+          "plausibility": "The existence of a global market for premium lifestyle and office products is plausible, given general consumer trends towards quality and aesthetics. However, without any specific market sizing or supporting data, the scale of this TAM remains unquantified and speculative within the pitch."
+        },
+        "sam": {
+          "assessment": "The Serviceable Addressable Market (SAM) is described as online consumers seeking 'highly aesthetic, Scandinavian-inspired functional products for homes and offices' and 'premium desk accessories, stationery, and travel luggage'. This segment is further refined by the company's 'design-driven' approach and 'luxury positioning'. While this provides a qualitative definition of their target segment, the pitch offers no quantitative estimate of the size of this specific online, premium, design-conscious global market.",
+          "plausibility": "Targeting online consumers globally for premium, design-centric products is a plausible strategy, especially given the rise of e-commerce and direct-to-consumer brands. The pitch indicates 'strong early demand from international export markets', suggesting this segment exists and is accessible. However, the actual size and growth potential of this SAM are not quantified, making its overall plausibility difficult to fully assess."
+        },
+        "som": {
+          "assessment": "The Serviceable Obtainable Market (SOM) is partially demonstrated by the company's current revenue. For the financial year ending March 31, 2024, NOOE generated ₹2.39 crore in revenue, which represents their current captured market. The pitch mentions 'rapid brand expansion' and 'strong early demand from international export markets' as indicators of their ability to capture market share. However, it does not provide any forward-looking projections or a specific target for SOM within a 1-2 year timeframe.",
+          "plausibility": "The current revenue of ₹2.39 crore (c4) is a concrete and plausible representation of their current SOM. The claim of 'strong early demand from international export markets' (c5) supports the plausibility of further expansion. However, without specific projections or a clear strategy for how they intend to capture a larger share, future SOM remains undefined beyond their current performance."
+        },
+        "market_trend": "The market appears to be growing, driven by a consumer shift towards premiumization, design-consciousness, and a desire for more inspiring workspaces, moving away from 'cheap, uninspiring plastics'. The pitch highlights 'bridging the gap between utility and luxury' and building a 'global-first lifestyle brand', which aligns with broader trends in consumer goods. The mention of 'viral social media growth' also suggests a positive trend in brand engagement and adoption within their target demographic."
+      },
+      "confidence_score": 4,
+      "justification": "The pitch provides a qualitative description of the market and the company's positioning within it, identifying the product categories and target customer. It also offers concrete evidence of current revenue (SOM) and international expansion. However, it critically lacks any quantitative data for TAM, SAM, or projected SOM. There are no market sizes, growth rates, or supporting research cited, making it difficult to fully assess the scale of the opportunity. The market trend is implied but not explicitly supported with external data.",
+      "evidence_cited": [
+        {
+          "quote": "We are NOOE, a design-driven online retailer focused on premium desk accessories, stationery, and travel luggage.",
+          "relevance": "Defines the product categories and target market for TAM/SAM."
+        },
+        {
+          "quote": "The modern professional’s workspace is cluttered with cheap, uninspiring plastics. We bridge the gap between utility and luxury by creating highly aesthetic, Scandinavian-inspired functional products for homes and offices.",
+          "relevance": "Highlights the market gap and trend towards premium, design-focused products."
+        },
+        {
+          "quote": "We are not just selling products; we are building a global-first lifestyle brand.",
+          "relevance": "Indicates the ambition for a broad, global TAM and a lifestyle-oriented SAM."
+        },
+        {
+          "quote": "For the financial year ending March 31, 2024, we generated a total revenue of ₹2.39 crore.",
+          "relevance": "Provides concrete data for current SOM."
+        },
+        {
+          "quote": "We have successfully expanded beyond India, with strong early demand from international export markets proving our cross-border appeal.",
+          "relevance": "Supports the plausibility of a global SAM and SOM expansion."
+        },
+        {
+          "quote": "Based on our rapid brand expansion, our high-margin luxury positioning, and our viral social media growth, we are raising this round at a valuation of ₹250 crore.",
+          "relevance": "Implies positive market trends and ability to capture SOM, though valuation is not market sizing."
+        }
+      ],
+      "claims_referenced": [
+        "c2",
+        "c4",
+        "c5"
+      ],
+      "original_confidence": 4,
+      "adjusted_confidence": 3,
+      "was_adjusted": true,
+      "adjustment_reason": "The lack of any quantitative market data beyond the company's own revenue makes a confident assessment of market viability impossible, justifying a further reduction in confidence."
+    },
+    {
+      "framework": "Competitive Moat",
+      "components": {
+        "barriers_to_entry": {
+          "assessment": "The pitch suggests that the primary barriers to entry are centered around brand building, design aesthetic, and a 'luxury positioning'. The company aims to build a 'global-first lifestyle brand' and highlights its 'viral social media growth' as an asset. While a strong brand and unique design can create differentiation, the pitch does not mention any proprietary technology, patents, network effects, or regulatory hurdles that would significantly prevent a well-funded competitor from entering the market with similar design-driven, premium products. The defensibility relies heavily on maintaining design leadership and brand loyalty, which can be challenging.",
+          "strength": "Moderate"
+        },
+        "existing_alternatives": {
+          "assessment": "The pitch clearly identifies existing alternatives as 'cheap, uninspiring plastics' that clutter the modern professional's workspace. NOOE positions itself as a superior alternative by offering 'highly aesthetic, Scandinavian-inspired functional products' that bridge the gap between 'utility and luxury'. This suggests that customers would switch for improved design, quality, and a premium brand experience that current generic options lack. The pitch makes a strong case for why customers would choose NOOE over these basic alternatives.",
+          "threat_level": "Low"
+        },
+        "substitute_risk": {
+          "assessment": "The company focuses on physical products: 'premium desk accessories, stationery, and travel luggage'. The pitch does not indicate any significant risk of these physical products being made irrelevant by a fundamentally different type of solution, such as digital alternatives or AI. While shifts in work culture (e.g., fully paperless offices) or travel patterns could impact demand, the pitch does not provide information to suggest an immediate or high risk of substitution by non-physical or entirely different product categories.",
+          "threat_level": "Low"
+        },
+        "buyer_power": {
+          "assessment": "The pitch targets a 'high-margin luxury positioning', implying that its customer base is less price-sensitive and values design and brand over cost. However, the market for desk accessories and travel luggage, even in the premium segment, is generally fragmented with numerous brands and options available. While NOOE aims to cultivate brand loyalty, the pitch does not detail specific switching costs or unique product features that would significantly reduce buyer options or negotiation power. Buyers still have a variety of choices, even if they are seeking premium products.",
+          "level": "Moderate"
+        }
+      },
+      "confidence_score": 6,
+      "justification": "The pitch provides a clear understanding of the product, its target market, and how it differentiates from existing alternatives. This allows for a solid assessment of existing alternatives and substitute risk. However, the information regarding concrete barriers to entry beyond brand and design, and the specific dynamics of buyer power within the luxury segment, is less detailed. While the claims referenced are credible, they primarily confirm the company's existence, product focus, and financial metrics, rather than providing deep insights into competitive dynamics.",
+      "evidence_cited": [
+        {
+          "quote": "The modern professional’s workspace is cluttered with cheap, uninspiring plastics.",
+          "relevance": "Identifies the nature of existing alternatives."
+        },
+        {
+          "quote": "We bridge the gap between utility and luxury by creating highly aesthetic, Scandinavian-inspired functional products for homes and offices.",
+          "relevance": "Explains the value proposition against alternatives and hints at design as a barrier."
+        },
+        {
+          "quote": "We are not just selling products; we are building a global-first lifestyle brand.",
+          "relevance": "Highlights brand building as a key strategy for defensibility and barrier to entry."
+        },
+        {
+          "quote": "Our high-margin luxury positioning, and our viral social media growth",
+          "relevance": "Suggests the target market's price sensitivity and potential for brand-driven barriers."
+        },
+        {
+          "quote": "premium desk accessories, stationery, and travel luggage.",
+          "relevance": "Defines the product categories, relevant for assessing substitute risk."
+        }
+      ],
+      "claims_referenced": [
+        "c2",
+        "c5"
+      ],
+      "original_confidence": 6,
+      "adjusted_confidence": 5,
+      "was_adjusted": true,
+      "adjustment_reason": "The challenge correctly points out the reliance on subjective design claims rather than concrete IP or operational advantages, weakening the perceived moat and thus reducing confidence."
+    },
+    {
+      "framework": "Business Model Coherence",
+      "components": {
+        "revenue_model": {
+          "assessment": "NOOE Design operates as an online retailer, generating revenue through direct sales of its premium desk accessories, stationery, and travel luggage. This is a transaction-based model where customers purchase products directly from the company's online platform. The pitch clearly positions the company as selling physical goods, aligning with a direct-to-consumer e-commerce approach.",
+          "clarity": "Clear"
+        },
+        "customer_segments": {
+          "assessment": "The primary customer segment is identified as 'the modern professional' who seeks aesthetic and functional products for 'homes and offices.' This indicates a B2C focus on individual consumers who value design and are willing to pay for premium lifestyle products. The emphasis on building a 'global-first lifestyle brand' further reinforces the targeting of individual consumers rather than large enterprises.",
+          "clarity": "Clear"
+        },
+        "cost_awareness": {
+          "assessment": "The pitch demonstrates limited awareness of its major cost drivers. While it mentions operating with a 'lean team of 4 core employees,' indicating some consideration for personnel costs, there is no information provided regarding other critical expenses for an online retailer. Key cost categories such as manufacturing, inventory management, shipping and logistics, marketing and customer acquisition, technology infrastructure, or international expansion overheads are entirely absent from the pitch.",
+          "clarity": "Major gaps"
+        },
+        "unit_economics": {
+          "assessment": "The pitch states a 'high-margin luxury positioning' and 'viral social media growth,' which are positive indicators for potential unit economics. However, without specific data on average selling price, cost of goods sold (COGS), customer acquisition cost (CAC), or customer lifetime value (LTV), it is impossible to definitively assess if revenue per customer is likely to exceed the cost to acquire and serve them. The claim of 'viral social media growth' suggests a potentially lower CAC, but this is not quantified or substantiated with any metrics.",
+          "viability": "Major gaps"
+        }
+      },
+      "confidence_score": 5,
+      "justification": "The pitch provides clear information on the revenue model and target customer segments. However, it has significant gaps regarding the company's cost structure and unit economics. While revenue figures are provided (c4), there is no breakdown of costs or margins, making it difficult to assess the financial viability beyond top-line sales. The lack of detail on key operational expenses and the absence of specific unit economic metrics prevent a comprehensive understanding of the business model's coherence.",
+      "evidence_cited": [
+        {
+          "quote": "We are NOOE, a design-driven online retailer focused on premium desk accessories, stationery, and travel luggage.",
+          "relevance": "Defines the revenue model as an online retailer selling products."
+        },
+        {
+          "quote": "We are not just selling products; we are building a global-first lifestyle brand.",
+          "relevance": "Reinforces the transaction-based revenue model and brand positioning."
+        },
+        {
+          "quote": "The modern professional’s workspace is cluttered with cheap, uninspiring plastics.",
+          "relevance": "Identifies the core problem and implicitly targets modern professionals."
+        },
+        {
+          "quote": "creating highly aesthetic, Scandinavian-inspired functional products for homes and offices.",
+          "relevance": "Further defines the target customer as individuals seeking products for personal and professional spaces."
+        },
+        {
+          "quote": "We currently operate with a lean team of 4 core employees",
+          "relevance": "The only specific mention of a cost component (personnel)."
+        },
+        {
+          "quote": "our high-margin luxury positioning",
+          "relevance": "A claim related to potential profitability per unit, though unsubstantiated with data."
+        },
+        {
+          "quote": "our viral social media growth",
+          "relevance": "A claim related to potential customer acquisition efficiency, though unsubstantiated with data."
+        }
+      ],
+      "claims_referenced": [
+        "c2",
+        "c6"
+      ],
+      "original_confidence": 5,
+      "adjusted_confidence": 4,
+      "was_adjusted": true,
+      "adjustment_reason": "The absence of fundamental financial details beyond top-line revenue makes it impossible to assess the coherence and sustainability of the business model, necessitating a reduction in confidence."
+    },
+    {
+      "framework": "Risk Assessment",
+      "risks": [
+        {
+          "category": "Technical Risk",
+          "description": "The pitch describes physical products (desk accessories, stationery, travel luggage) which typically do not involve high technical complexity beyond design and manufacturing. There is no indication of novel technology or engineering challenges that would pose a significant technical risk to the product's feasibility.",
+          "likelihood": "low",
+          "severity": "low",
+          "acknowledged_in_pitch": false
+        },
+        {
+          "category": "Market Risk",
+          "description": "While the pitch claims 'strong early demand from international export markets' and 'viral social media growth', it does not provide specific details on the size of the addressable market for premium desk accessories and lifestyle products, nor does it address the competitive landscape. The sustainability of demand in a potentially niche luxury segment, especially against established players, remains an open question.",
+          "likelihood": "medium",
+          "severity": "high",
+          "acknowledged_in_pitch": false
+        },
+        {
+          "category": "Execution Risk",
+          "description": "The ambition to build a 'global-first lifestyle brand' with 'rapid brand expansion' and 'international export markets' appears highly challenging for a 'lean team of 4 core employees'. Scaling manufacturing, logistics, marketing, and customer service globally with such limited human resources presents a significant operational hurdle. The pitch lacks detail on how this lean team plans to execute such aggressive expansion.",
+          "likelihood": "high",
+          "severity": "high",
+          "acknowledged_in_pitch": true
+        },
+        {
+          "category": "Regulatory Risk",
+          "description": "Operating in 'international export markets' inherently involves navigating a complex web of customs regulations, import duties, product certifications, and consumer protection laws across different countries. The pitch does not acknowledge these potential regulatory complexities or outline any strategy for managing them, which could impact margins, market access, and operational efficiency.",
+          "likelihood": "medium",
+          "severity": "medium",
+          "acknowledged_in_pitch": false
+        },
+        {
+          "category": "Financial Risk",
+          "description": "The proposed valuation of '₹250 crore' on a revenue of '₹2.39 crore' for the financial year ending March 31, 2024, represents an extremely high multiple (over 100x revenue). While 'high-margin luxury positioning' is mentioned, no actual margin data, profitability metrics, or detailed financial projections are provided to justify such an aggressive valuation. There is a significant risk that the company may struggle to attract the '₹5 crore' investment at this valuation, or that the valuation is unsustainable without substantial, rapid, and proven growth.",
+          "likelihood": "high",
+          "severity": "high",
+          "acknowledged_in_pitch": false
+        }
+      ],
+      "top_risk": "Execution Risk",
+      "confidence_score": 5,
+      "justification": "The pitch provides some credible traction metrics, including revenue and international expansion, which are positive. However, it presents significant gaps in how the company plans to achieve its ambitious 'global-first lifestyle brand' vision with a 'lean team of 4 core employees'. The justification for the extremely high valuation (over 100x revenue) is also vague, lacking detailed financial projections or specific margin data. Critical questions regarding operational scalability, competitive differentiation, and detailed financial strategy remain largely unanswered, indicating significant unknowns despite some substance.",
+      "evidence_cited": [
+        {
+          "quote": "We currently operate with a lean team of 4 core employees and have previously raised capital from investors including Anicut Capital.",
+          "relevance": "Highlights the small team size in contrast to global ambitions, contributing to execution risk."
+        },
+        {
+          "quote": "Based on our rapid brand expansion, our high-margin luxury positioning, and our viral social media growth, we are raising this round at a valuation of ₹250 crore.",
+          "relevance": "States the aggressive valuation and the qualitative justifications, which lack detailed financial backing, contributing to financial risk."
+        },
+        {
+          "quote": "For the financial year ending March 31, 2024, we generated a total revenue of ₹2.39 crore.",
+          "relevance": "Provides the revenue figure against which the high valuation is being assessed, highlighting financial risk."
+        },
+        {
+          "quote": "We have successfully expanded beyond India, with strong early demand from international export markets proving our cross-border appeal.",
+          "relevance": "Indicates the global ambition and current reach, which exacerbates execution and regulatory risks due to the lean team."
+        }
+      ],
+      "claims_referenced": [
+        "c4",
+        "c5",
+        "c6",
+        "c8",
+        "c9"
+      ],
+      "original_confidence": 5,
+      "adjusted_confidence": 6,
+      "was_adjusted": true,
+      "adjustment_reason": "The original assessment was effective in identifying significant risks and gaps, so the confidence in that assessment should be higher, reflecting the clarity of the risk identification."
+    }
+  ],
+  "verdict": {
+    "overall_confidence": 5,
+    "investibility": "Needs More Information",
+    "one_liner": "Premium desk accessories brand NOOE Design shows early revenue and international interest but critically lacks financial and market data to justify its ambitious global vision and high valuation.",
+    "executive_summary": "NOOE Design presents as a design-driven online retailer with early traction (₹2.39 crore revenue FY24) and international expansion, aiming to build a 'global-first lifestyle brand.' While the RICE framework initially showed high confidence, the adversarial review correctly highlighted the optimism regarding future impact and reach given the lean team and the ambitious valuation. Market Viability and Business Model Coherence scores were significantly reduced due to the complete absence of quantitative market data (TAM, SAM) and critical financial details (cost structure, margins, unit economics). The Competitive Moat, relying heavily on subjective design, also saw a reduction as tangible barriers to entry are not evident. Conversely, the Risk Assessment's confidence was increased, reflecting the clarity with which the substantial risks (scalability, valuation justification) were identified. Overall, the pitch is strong on qualitative vision and initial revenue, but critically weak on the quantitative data required to assess market scale, financial viability, and defensibility. The extremely high valuation (100x revenue) is a major red flag without supporting projections and detailed financials. I weight the lack of financial and market data more heavily than the qualitative brand vision, as these are fundamental for investment decisions.",
+    "proceed_if": "Detailed financial projections (5-year P&L, cash flow, balance sheet) are provided, including gross margins, operating expenses, and unit economics. A comprehensive market analysis (TAM, SAM, SOM) with third-party data is presented. A clear strategy for scaling operations and team beyond 4 core employees for global expansion is outlined. Evidence of defensible IP or unique operational advantages beyond design aesthetics is demonstrated.",
+    "walk_away_if": "The company is unwilling or unable to provide detailed financial and market data. The valuation remains rigid at ₹250 crore without substantial, verifiable justification. No clear plan emerges for how the lean team will manage global expansion and supply chain complexities."
+  },
+  "deepAnalysis": {
+    "claims": {
+      "extracted": [
+        {
+          "id": "c1",
+          "text": "The company name is NOOE Design.",
+          "type": "product",
+          "location": "paragraph 1"
+        },
+        {
+          "id": "c2",
+          "text": "NOOE Design is an online retailer focused on premium desk accessories, stationery, and travel luggage.",
+          "type": "product",
+          "location": "paragraph 1"
+        },
+        {
+          "id": "c3",
+          "text": "The company incorporated in January 2021.",
+          "type": "financial",
+          "location": "paragraph 2"
+        },
+        {
+          "id": "c4",
+          "text": "The company generated a total revenue of ₹2.39 crore for the financial year ending March 31, 2024.",
+          "type": "metric",
+          "location": "paragraph 2"
+        },
+        {
+          "id": "c5",
+          "text": "The company has expanded beyond India into international export markets.",
+          "type": "market",
+          "location": "paragraph 2"
+        },
+        {
+          "id": "c6",
+          "text": "The company operates with a team of 4 core employees.",
+          "type": "team",
+          "location": "paragraph 2"
+        },
+        {
+          "id": "c7",
+          "text": "The company has previously raised capital from investors including Anicut Capital.",
+          "type": "financial",
+          "location": "paragraph 2"
+        },
+        {
+          "id": "c8",
+          "text": "The company is seeking a strategic investment of ₹5 crore.",
+          "type": "financial",
+          "location": "paragraph 3"
+        },
+        {
+          "id": "c9",
+          "text": "The company is raising this round at a valuation of ₹250 crore.",
+          "type": "financial",
+          "location": "paragraph 3"
+        }
+      ],
+      "verified": [
+        {
+          "id": "c1",
+          "status": "credible",
+          "reason": "The company name is explicitly stated in the document."
+        },
+        {
+          "id": "c2",
+          "status": "credible",
+          "reason": "The business model and product categories are clearly defined."
+        },
+        {
+          "id": "c3",
+          "status": "credible",
+          "reason": "The incorporation date is provided as a specific factual detail."
+        },
+        {
+          "id": "c4",
+          "status": "credible",
+          "reason": "The revenue figure is a specific, self-reported financial metric for a defined period."
+        },
+        {
+          "id": "c5",
+          "status": "credible",
+          "reason": "The document confirms international expansion and export activity."
+        },
+        {
+          "id": "c6",
+          "status": "credible",
+          "reason": "The team size is stated as a specific operational fact."
+        },
+        {
+          "id": "c7",
+          "status": "credible",
+          "reason": "The mention of a specific investor (Anicut Capital) provides verifiable context for previous funding."
+        },
+        {
+          "id": "c8",
+          "status": "credible",
+          "reason": "The investment ask is clearly stated as a specific financial goal."
+        },
+        {
+          "id": "c9",
+          "status": "credible",
+          "reason": "The valuation is stated as a specific figure for the current funding round."
+        }
+      ],
+      "summary": {
+        "credible": 9,
+        "unsubstantiated": 0,
+        "contradictory": 0,
+        "vague": 0
+      },
+      "totalClaims": 9
+    },
+    "challenges": [
+      {
+        "framework": "RICE",
+        "original_confidence": 8,
+        "challenge": "The original assessment's confidence in the RICE analysis is overly optimistic. While the claims themselves are credible (c1-c9), they primarily confirm existence and self-reported numbers, not the certainty of future Impact or Reach, especially for a 'global-first lifestyle brand' justifying a 100x revenue valuation. The 'lean team of 4' implies significant future 'Effort' that is not adequately factored into the current assessment of RICE components, making the overall confidence in the analysis of future potential too high.",
+        "suggested_direction": "lower",
+        "confidence": "low"
+      },
+      {
+        "framework": "Market Viability",
+        "original_confidence": 4,
+        "challenge": "The confidence score of 4/10 is still too high. The pitch provides absolutely no quantitative data for TAM, SAM, or market growth rates. Current revenue (c4) and international expansion (c5) are company-specific traction metrics, not market viability indicators. Without any external market data or research, it is impossible to assess market viability beyond the company's self-description, rendering any confidence in such an assessment extremely low.",
+        "suggested_direction": "lower",
+        "confidence": "low"
+      },
+      {
+        "framework": "Competitive Moat",
+        "original_confidence": 6,
+        "challenge": "The assessment of a 6/10 confidence is too generous. The pitch relies on subjective claims of 'design-driven' and 'Scandinavian-inspired' aesthetics for differentiation, which are easily imitable and do not constitute a concrete barrier to entry. There is no mention of intellectual property, unique manufacturing processes, proprietary technology, or significant distribution advantages. The 'assessment of existing alternatives' is superficial, only referencing 'cheap, uninspiring plastics' and ignoring other potential premium or luxury competitors. This lack of tangible competitive advantage makes the moat highly questionable.",
+        "suggested_direction": "lower",
+        "confidence": "low"
+      },
+      {
+        "framework": "Business Model Coherence",
+        "original_confidence": 5,
+        "challenge": "A confidence score of 5/10 for business model coherence is too high given the critical lack of information. While revenue (c4) and target customer are stated, there is zero detail on cost structure, gross margins, operational expenses, or unit economics. Without understanding how revenue translates into profitability, or the financial mechanics of scaling a 'global-first lifestyle brand' with a 'lean team,' the business model's coherence cannot be meaningfully assessed. The absence of these fundamental financial details makes any assessment of coherence highly speculative.",
+        "suggested_direction": "lower",
+        "confidence": "low"
+      },
+      {
+        "framework": "Risk Assessment",
+        "original_confidence": 5,
+        "challenge": "The original assessment correctly identifies 'significant gaps' and 'critical questions' regarding scalability, valuation justification, and detailed strategy. However, the confidence score of 5/10 is too low for an assessment that so clearly identifies such fundamental and unaddressed risks. If the analyst is confident in identifying these major unknowns and the extremely high valuation (100x revenue) without justification, then their confidence in *this assessment* of a highly risky venture should be higher, reflecting the clarity with which these substantial risks have been pinpointed.",
+        "suggested_direction": "higher",
+        "confidence": "high"
+      }
+    ],
+    "challengeMeta": {
+      "challenged_count": 5,
+      "upheld_count": 0
+    },
+    "keyGaps": [
+      "Detailed financial projections (P&L, cash flow, balance sheet)",
+      "Gross margins, unit economics, and detailed cost structure",
+      "Quantitative market sizing (TAM, SAM, market growth rates)",
+      "Specific competitive advantages beyond subjective design (e.g., IP, proprietary tech, unique distribution)",
+      "Operational scalability plan for global expansion with a lean team",
+      "Clear justification for the ₹250 crore valuation relative to current revenue"
+    ],
+    "evidenceSummary": {
+      "total_claims": 9,
+      "credible": 9,
+      "unsubstantiated": 0,
+      "contradictory": 0
+    }
+  },
+  "evaluationTime": 66674,
+  "tokenUsage": 29973
+}

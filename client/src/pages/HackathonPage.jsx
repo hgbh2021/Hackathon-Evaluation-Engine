@@ -19,6 +19,12 @@ export default function HackathonPage() {
     setStep('evaluate');
   }, []);
 
+  const handleLoadSavedSession = useCallback(({ problemStatement: ps, results: resList }) => {
+    setProblemStatement(ps);
+    setResults(resList);
+    setStep('leaderboard');
+  }, []);
+
   const handleResultAdded = useCallback((result) => {
     setResults(prev => [...prev, result]);
   }, []);
@@ -46,6 +52,7 @@ export default function HackathonPage() {
             initialProblemStatement={problemStatement}
             initialCriteria={criteria}
             onComplete={handleSetupComplete}
+            onLoadSavedSession={handleLoadSavedSession}
           />
         )}
         {step === 'evaluate' && (

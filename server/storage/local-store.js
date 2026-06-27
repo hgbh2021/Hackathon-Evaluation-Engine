@@ -117,10 +117,20 @@ export async function getHistory() {
       const files = await fs.readdir(dirPath);
       const jsonFiles = files.filter((f) => f.endsWith('.json'));
 
+      let problemStatement = '';
+      if (jsonFiles.length > 0) {
+        try {
+          const content = await fs.readFile(path.join(dirPath, jsonFiles[0]), 'utf-8');
+          const firstSub = JSON.parse(content);
+          problemStatement = firstSub.problemStatement || '';
+        } catch {}
+      }
+
       history.hackathon.push({
         problemSlug: dir,
         date: dir.split('_')[0],
         count: jsonFiles.length,
+        problemStatement,
       });
     }
   } catch (err) {
@@ -192,4 +202,31 @@ export async function getResultById(id) {
   }
 
   return null;
+}
+
+export async function getStartupResultByFile(file) {
+  const filePath = path.join(config.evaluationsDir, 'startup', path.basename(file));
+  const content = await fs.readFile(filePath, 'utf-8');
+  return JSON.parse(content);
+}
+
+export async function deleteStartupResult(file) {
+  const filePath = path.join(config.evaluationsDir, 'startup', path.basename(file));
+  await fs.unlink(filePath);
+  return { success: true };
+}
+
+export async function deleteHackathonResult(problemSlug, submissionId) {
+  const hackathonDir = path.join(config.evaluationsDir, 'hackathon');
+  const dirs = await fs.readdir(hackathonDir);
+  const matchingDir = dirs.find((d) => d === problemSlug || d.includes(problemSlug));
+  if (!matchingDir) throw new Error('Directory not found');
+
+  if (submissionId) {
+    const filePath = path.join(hackathonDir, matchingDir, `${submissionId}.json`);
+    await fs.unlink(filePath);
+  } else {
+    await fs.rm(path.join(hackathonDir, matchingDir), { recursive: true, force: true });
+  }
+  return { success: true };
 }

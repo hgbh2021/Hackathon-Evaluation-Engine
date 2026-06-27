@@ -1,10 +1,56 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { getHistory, getHackathonResults, deleteHackathonResult } from '../api';
 
-export default function HackathonSetup({ initialProblemStatement, initialCriteria, onComplete }) {
+export default function HackathonSetup({ initialProblemStatement, initialCriteria, onComplete, onLoadSavedSession }) {
   const [problemStatement, setProblemStatement] = useState(initialProblemStatement || '');
   const [criteria, setCriteria] = useState(initialCriteria.map(c => ({ ...c })));
   const [newCriterionName, setNewCriterionName] = useState('');
   const [newCriterionDesc, setNewCriterionDesc] = useState('');
+  const [savedSessions, setSavedSessions] = useState([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+
+  const loadHistoryList = async () => {
+    try {
+      const data = await getHistory();
+      if (data && data.hackathon) {
+        setSavedSessions(data.hackathon);
+      }
+    } catch {
+      // Ignore background fetch error
+    }
+  };
+
+  useEffect(() => {
+    loadHistoryList();
+  }, []);
+
+  const handleLoadSession = async (problemSlug) => {
+    setLoadingHistory(true);
+    try {
+      const resultsList = await getHackathonResults(problemSlug);
+      if (resultsList && resultsList.length > 0) {
+        const ps = resultsList[0].problemStatement || problemStatement;
+        onLoadSavedSession({ problemStatement: ps, results: resultsList });
+      } else {
+        alert('No saved submissions found for this session.');
+      }
+    } catch (err) {
+      alert('Failed to load saved session: ' + err.message);
+    } finally {
+      setLoadingHistory(false);
+    }
+  };
+
+  const handleDeleteSession = async (problemSlug, e) => {
+    e.stopPropagation();
+    if (!window.confirm('Are you sure you want to delete this hackathon evaluation session and all its submissions?')) return;
+    try {
+      await deleteHackathonResult(problemSlug);
+      setSavedSessions(prev => prev.filter(item => item.problemSlug !== problemSlug));
+    } catch (err) {
+      alert('Failed to delete session: ' + err.message);
+    }
+  };
 
   const handleWeightChange = (index, value) => {
     const updated = [...criteria];
@@ -84,6 +130,53 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
                 rows={12}
               />
             </div>
+
+            {savedSessions.length > 0 && (
+              <div style={{ marginTop: 'var(--space-lg)', padding: 'var(--space-md)', background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-secondary)' }}>
+                <h3 style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-accent)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 'var(--space-md)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span>📜 Saved Sessions ({savedSessions.length})</span>
+                  <span className="text-xs text-muted font-mono" style={{ textTransform: 'none', fontWeight: 400 }}>Instant test</span>
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)', maxHeight: '240px', overflowY: 'auto' }}>
+                  {savedSessions.map((item) => (
+                    <div
+                      key={item.problemSlug}
+                      onClick={() => handleLoadSession(item.problemSlug)}
+                      style={{
+                        padding: 'var(--space-sm) var(--space-md)',
+                        background: 'var(--bg-secondary)',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid var(--border-secondary)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <div style={{ flex: 1, minWidth: 0, paddingRight: '8px' }}>
+                        <div className="flex items-center gap-sm" style={{ flexWrap: 'wrap' }}>
+                          <span className="font-bold text-xs" style={{ color: 'var(--text-primary)' }}>
+                            {item.problemStatement ? item.problemStatement.substring(0, 45) + '...' : item.problemSlug}
+                          </span>
+                          <span className="text-xs text-muted font-mono">{item.date}</span>
+                        </div>
+                        <p className="text-xs text-muted" style={{ margin: '2px 0 0 0' }}>
+                          {item.count} submission{item.count !== 1 ? 's' : ''} evaluated
+                        </p>
+                      </div>
+                      <button
+                        onClick={(e) => handleDeleteSession(item.problemSlug, e)}
+                        className="btn btn-ghost btn-sm"
+                        title="Delete evaluation session"
+                        style={{ color: 'var(--danger-400)', padding: '4px 8px', flexShrink: 0 }}
+                      >
+                        🗑️
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Right Panel: Rubric Config List */}
