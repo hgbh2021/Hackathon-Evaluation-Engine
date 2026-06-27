@@ -1,0 +1,48 @@
+{
+  "submissionId": "sub_001",
+  "timestamp": "2026-06-22T11:15:06.823Z",
+  "criteriaScores": [
+    {
+      "criterion": "Problem Understanding",
+      "score": 9,
+      "weight": 2,
+      "justification": "The submission demonstrates an exceptional understanding of the problem by directly addressing all three core pain points through tailored features like WhatsApp-based tracking and AI-driven rejection email analysis. Furthermore, it specifically targets the Tier-2/3 Indian student demographic by leveraging WhatsApp's 97% penetration rate to eliminate app-install friction."
+    },
+    {
+      "criterion": "Solution Quality",
+      "score": 8,
+      "weight": 2,
+      "justification": "The solution is exceptionally well-structured, directly addressing the target demographic's constraints by leveraging WhatsApp to eliminate installation friction while using a coherent stack of Twilio, Node.js, and Supabase. The integration of GPT-3.5 to parse natural language queries and rejection emails provides a highly practical, automated way to solve the discovery and feedback pain points."
+    },
+    {
+      "criterion": "Innovation & Creativity",
+      "score": 8,
+      "weight": 1.5,
+      "justification": "InternMap creatively leverages a WhatsApp-first interface to eliminate app-install friction for Tier-2/3 students, combined with an innovative feature that uses GPT-3.5 to parse forwarded rejection emails and provide actionable feedback. This approach is highly practical and tailored to the target demographic's constraints."
+    },
+    {
+      "criterion": "Feasibility & Practicality",
+      "score": 8,
+      "weight": 1.5,
+      "justification": "The technical stack utilizing Twilio, Supabase, and OpenAI is highly realistic for a 48-hour hackathon and is validated by a working prototype. While scraping 12 platforms is ambitious, the submission demonstrates strong feasibility by acknowledging limitations like Twilio sandbox constraints and scraping fragility."
+    },
+    {
+      "criterion": "Completeness & Depth",
+      "score": 7,
+      "weight": 1,
+      "justification": "The submission demonstrates strong depth by identifying critical limitations like scraper fragility and Twilio sandbox constraints while designing a highly accessible WhatsApp-first flow. However, it lacks technical detail on how students actually forward rejection emails to the WhatsApp bot and how those emails are parsed reliably."
+    },
+    {
+      "criterion": "originality",
+      "score": 8,
+      "weight": 2,
+      "justification": "The submission demonstrates strong originality by choosing a WhatsApp-first interface tailored specifically to the high WhatsApp penetration in Tier-2/3 Indian cities, rather than a generic web portal. The feature allowing students to forward rejection emails to the bot for AI-driven feedback is a highly creative and practical workaround to the lack of employer feedback."
+    }
+  ],
+  "weightedScore": 8.1,
+  "overallFeedback": "InternMap brilliantly addresses Tier-2/3 student constraints with a WhatsApp-first chatbot using Twilio, Supabase, and GPT-3.5. Aggregating listings and parsing rejection emails directly targets the core pain points. However, the submission lacks technical depth regarding how students forward and parse rejection emails, and the reliance on fragile web scraping poses stability risks. Overall, it is a highly practical, demographic-focused prototype built successfully within the hackathon timeline.",
+  "verdict": "Highly practical, demographic-focused prototype with minor technical gaps.",
+  "evaluationTime": 90501,
+  "tokenUsage": 11388,
+  "problemStatement": "Build a solution to help college students in Tier-2/Tier-3 Indian cities discover, apply, and track internship opportunities. \n\nThe solution must address three core pain points:\n1. Students lack awareness of opportunities beyond the top few platforms (Internshala, LinkedIn)\n2. Application tracking is done manually via spreadsheets or WhatsApp forwards\n3. Students don't get feedback on why they were rejected\n\nJudging focus: feasibility of building within 48 hours, clarity of technical approach, and real impact on students who don't have a strong network."
+}

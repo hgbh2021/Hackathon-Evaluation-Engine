@@ -13,8 +13,6 @@ dist/
 client/dist/
 build/
 
-# Application Data & Local Evaluations Storage
-evaluations/
 
 # Logs & Diagnostics
 *.log

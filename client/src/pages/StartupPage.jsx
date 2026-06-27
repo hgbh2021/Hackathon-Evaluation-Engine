@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { analyzePitch } from '../api';
+import { useState, useEffect } from 'react';
+import { analyzePitch, getHistory, getStartupResult, deleteStartupResult } from '../api';
 import { getInvestibilityLabel, formatTime } from '../utils';
 import ScoreBadge from '../components/ScoreBadge';
 import LoadingOverlay from '../components/LoadingOverlay';
@@ -12,6 +12,22 @@ export default function StartupPage() {
   const [result, setResult] = useState(null);
   const [activeTab, setActiveTab] = useState('');
   const [showDeepAnalysis, setShowDeepAnalysis] = useState(false);
+  const [savedHistory, setSavedHistory] = useState([]);
+
+  const loadHistoryList = async () => {
+    try {
+      const data = await getHistory();
+      if (data && data.startup) {
+        setSavedHistory(data.startup);
+      }
+    } catch {
+      // Ignore background history fetch error
+    }
+  };
+
+  useEffect(() => {
+    loadHistoryList();
+  }, []);
 
   const handleAnalyze = async (e) => {
     e.preventDefault();
@@ -30,10 +46,41 @@ export default function StartupPage() {
       if (res.frameworks && res.frameworks.length > 0) {
         setActiveTab(res.frameworks[0].framework);
       }
+      loadHistoryList();
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleLoadSavedResult = async (file) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await getStartupResult(file);
+      setResult(res);
+      if (res.frameworks && res.frameworks.length > 0) {
+        setActiveTab(res.frameworks[0].framework);
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to load saved evaluation');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteSavedResult = async (file, e) => {
+    e.stopPropagation();
+    if (!window.confirm('Are you sure you want to delete this evaluation history record?')) return;
+    try {
+      await deleteStartupResult(file);
+      setSavedHistory(prev => prev.filter(item => item.file !== file));
+      if (result && result.pitchId && file.includes(result.pitchId.toLowerCase().replace(/[^a-z0-9]/g, ''))) {
+        setResult(null);
+      }
+    } catch (err) {
+      alert('Failed to delete: ' + err.message);
     }
   };
 
@@ -43,6 +90,7 @@ export default function StartupPage() {
     setResult(null);
     setError(null);
     setActiveTab('');
+    loadHistoryList();
   };
 
   const frameworkIcons = {
@@ -461,6 +509,51 @@ export default function StartupPage() {
                 </div>
               ))}
             </div>
+
+            {savedHistory.length > 0 && (
+              <div style={{ marginTop: 'var(--space-xl)', padding: 'var(--space-md)', background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-secondary)' }}>
+                <h3 style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-accent)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 'var(--space-md)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span>📜 Saved Evaluations ({savedHistory.length})</span>
+                  <span className="text-xs text-muted font-mono" style={{ textTransform: 'none', fontWeight: 400 }}>Instant UI test</span>
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)', maxHeight: '320px', overflowY: 'auto' }}>
+                  {savedHistory.map((item) => (
+                    <div
+                      key={item.file}
+                      onClick={() => handleLoadSavedResult(item.file)}
+                      style={{
+                        padding: 'var(--space-sm) var(--space-md)',
+                        background: 'var(--bg-secondary)',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid var(--border-secondary)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <div style={{ flex: 1, minWidth: 0, paddingRight: '8px' }}>
+                        <div className="flex items-center gap-sm" style={{ flexWrap: 'wrap' }}>
+                          <span className="font-bold text-sm" style={{ color: 'var(--text-primary)' }}>{item.pitchId}</span>
+                          <span className="text-xs text-muted font-mono">{item.date}</span>
+                        </div>
+                        {item.oneLiner && (
+                          <p className="text-xs text-muted truncate" style={{ margin: '2px 0 0 0' }}>{item.oneLiner}</p>
+                        )}
+                      </div>
+                      <button
+                        onClick={(e) => handleDeleteSavedResult(item.file, e)}
+                        className="btn btn-ghost btn-sm"
+                        title="Delete evaluation record"
+                        style={{ color: 'var(--danger-400)', padding: '4px 8px', flexShrink: 0 }}
+                      >
+                        🗑️
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Right panel: Glass form card */}
@@ -587,22 +680,53 @@ function renderFrameworkDetails(fw) {
   if (framework === 'Market Viability' && components) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--space-md)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-md)' }}>
           {['tam', 'sam', 'som'].map(key => {
             const comp = components[key];
             if (!comp) return null;
+            const plausibilityText = String(comp.plausibility || '');
+            const isLongPlausibility = plausibilityText.length > 30 || plausibilityText.includes('\n') || plausibilityText.includes('.');
+            
             return (
-              <div key={key} className="framework-component" style={{ background: 'var(--bg-secondary)', padding: 'var(--space-md)', borderRadius: 'var(--radius-md)', margin: 0 }}>
-                <div className="flex justify-between items-center" style={{ marginBottom: 'var(--space-sm)' }}>
-                  <span className="framework-component-label" style={{ color: 'var(--primary-400)', fontWeight: 700, fontSize: '0.75rem' }}>
-                    {key.toUpperCase()}
-                  </span>
-                  <span className={`invest-badge invest-${comp.plausibility === 'high' ? 'lean_yes' : comp.plausibility === 'low' ? 'lean_no' : 'neutral'}`}
-                    style={{ fontSize: '0.625rem', padding: '2px 8px', textTransform: 'uppercase' }}>
-                    Plausibility: {comp.plausibility}
-                  </span>
+              <div key={key} className="framework-component" style={{
+                background: 'var(--bg-secondary)',
+                padding: 'var(--space-md)',
+                borderRadius: 'var(--radius-md)',
+                margin: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between'
+              }}>
+                <div>
+                  <div className="flex justify-between items-center" style={{ marginBottom: 'var(--space-sm)' }}>
+                    <span className="framework-component-label" style={{ color: 'var(--primary-400)', fontWeight: 700, fontSize: '0.75rem', letterSpacing: '0.06em' }}>
+                      {key.toUpperCase()}
+                    </span>
+                    <span className={`invest-badge invest-${comp.plausibility === 'high' ? 'lean_yes' : comp.plausibility === 'low' ? 'lean_no' : 'neutral'}`}
+                      style={{ fontSize: '0.625rem', padding: '2px 8px', textTransform: 'uppercase' }}>
+                      Plausibility: {isLongPlausibility ? (comp.plausibility === 'high' ? 'High' : comp.plausibility === 'low' ? 'Low' : 'Evaluated') : comp.plausibility}
+                    </span>
+                  </div>
+                  <p className="framework-component-text" style={{ fontSize: '0.8125rem', lineHeight: 1.6, margin: 0, color: 'var(--text-secondary)' }}>{comp.assessment}</p>
                 </div>
-                <p className="framework-component-text" style={{ fontSize: '0.8125rem', lineHeight: 1.5, margin: 0 }}>{comp.assessment}</p>
+
+                {isLongPlausibility && (
+                  <div style={{
+                    marginTop: 'var(--space-md)',
+                    padding: 'var(--space-sm) var(--space-md)',
+                    background: 'rgba(245, 158, 11, 0.08)',
+                    borderLeft: '3px solid var(--warm-400)',
+                    borderRadius: '0 var(--radius-sm) var(--radius-sm) 0',
+                    fontSize: '0.8125rem',
+                    color: 'var(--text-primary)',
+                    lineHeight: 1.5
+                  }}>
+                    <span className="text-xs font-bold" style={{ color: 'var(--warm-400)', display: 'block', marginBottom: '2px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Plausibility Analysis
+                    </span>
+                    {plausibilityText.replace(/^plausibility:\s*/i, '')}
+                  </div>
+                )}
               </div>
             );
           })}
