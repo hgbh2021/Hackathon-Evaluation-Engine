@@ -1,0 +1,378 @@
+HACKATHON EVALUATION ENGINE — BIRD'S-EYE OVERVIEW
+===================================================
+A plain-language guide to what this system is, how it works, and why it was
+built the way it was. Written for anyone who wants to understand the project
+at a high level before diving into the code.
+
+
+────────────────────────────────────────────────────────────────────────────────
+WHAT IS THIS?
+────────────────────────────────────────────────────────────────────────────────
+
+This is an AI-powered evaluation engine with two modes:
+
+  1. Hackathon Evaluator  — judges a written submission against a set of
+                            configurable criteria and produces a calibrated
+                            score with evidence-backed justifications.
+
+  2. Startup Pitch Analyzer — reads a startup pitch deck/text and analyses it
+                              through five investor-grade business frameworks,
+                              then synthesises an investment verdict.
+
+Both modes use Google Gemini as the underlying LLM, run the same four-phase
+pipeline (described below), and store results as plain JSON files on disk.
+
+
+────────────────────────────────────────────────────────────────────────────────
+TECH STACK — WHAT RUNS WHERE
+────────────────────────────────────────────────────────────────────────────────
+
+  Backend (Node.js / Express)
+  ─────────────────────────────────────────────────────────
+  • Runtime   : Node.js with ES Modules (type: "module" in package.json)
+  • Framework : Express 4 — three routes: /api/evaluate, /api/analyze,
+                /api/history
+  • LLM SDK   : @google/genai — official Google Generative AI JS SDK
+  • Config    : dotenv — reads .env for API keys and model names
+  • Concurrency: Node's built-in Promise.all() for parallel LLM calls
+  • Storage   : Plain filesystem (fs/promises) — no database dependency
+  • Dev server: node --watch (Node's native file-watcher, no nodemon needed)
+
+  Frontend (React / Vite)
+  ─────────────────────────────────────────────────────────
+  • Framework : React 18 with JSX
+  • Bundler   : Vite — fast HMR in development, optimised build for production
+  • Styling   : Vanilla CSS (custom design system in index.css)
+  • API layer : fetch() calls to the Express backend via a thin api.js wrapper
+  • Linting   : ESLint with the standard React plugin config
+
+  Dev Workflow
+  ─────────────────────────────────────────────────────────
+  • "npm run dev" at the root starts both server and client concurrently
+    (via the "concurrently" package), colour-coded in the terminal.
+
+
+────────────────────────────────────────────────────────────────────────────────
+THE FOUR-PHASE EVALUATION PIPELINE
+────────────────────────────────────────────────────────────────────────────────
+
+This is the core idea of the system. EVERY evaluation — whether hackathon or
+startup — runs through the same four sequential phases. Each phase has a
+distinct role and uses a different model/temperature.
+
+  Phase 1 — Claim Decomposition  (flash-lite, temp 0.1)
+  ──────────────────────────────────────────────────────
+  The submission/pitch text is first sent to the lite model with a pure
+  extraction task: pull out every atomic factual claim the author makes
+  (metrics, assertions, technical specs, market numbers, etc.).
+
+  Those claims are then immediately verified in a second lite-model call:
+  each claim is classified as credible, unsubstantiated, contradictory, or
+  vague.
+
+  WHY: Judges and investors have a bad habit of taking bold claims at face
+  value ("handles 10K req/sec", "$10B TAM"). By extracting and tagging
+  claims BEFORE scoring, every subsequent phase can reference verified
+  evidence IDs rather than raw text, making the reasoning traceable and
+  auditable. The lite model is cheap and accurate enough for structured
+  extraction; it doesn't need heavy reasoning here.
+
+
+  Phase 2 — Parallel Scoring  (flash primary model, temp 0.3, Promise.all)
+  ─────────────────────────────────────────────────────────────────────────
+  Each criterion (hackathon) or each analytical framework (startup) gets its
+  OWN isolated LLM call that runs in parallel via Promise.all().
+
+    Hackathon: N criteria x 1 LLM call each (5 by default)
+    Startup  : 5 frameworks x 1 LLM call each
+               (RICE, Market Viability, Competitive Moat,
+                Business Model Coherence, Risk Assessment)
+
+  Each call receives the claims context from Phase 1, the full text, and a
+  tightly scoped instruction: "evaluate ONLY this criterion/framework."
+
+  Structured JSON output (responseSchema) is enforced via Gemini's native
+  constrained generation — the response is guaranteed to match the schema,
+  eliminating brittle regex parsing.
+
+  WHY this design beats "prompt fan-out":
+  In a naive fan-out, you send one big prompt asking the model to score
+  everything at once. That produces score-bleeding — dimensions influence
+  each other, and a strong first impression inflates later scores. By
+  isolating each dimension into its own call, scores are genuinely
+  independent. It also produces richer per-dimension output (evidence quotes,
+  missing evidence, claims referenced) that would be impractical to request
+  in a single response without the model losing track.
+
+
+  Phase 3 — Adversarial Challenge  (flash, temp 0.4)
+  ───────────────────────────────────────────────────
+  A separate LLM call — with a different system prompt and a higher
+  temperature — reviews all the Phase 2 scores and acts as Devil's Advocate.
+  It can either challenge a score (argue it should be higher or lower, with
+  specific evidence) or uphold it.
+
+  The challenger is calibrated: it's told not to challenge everything.
+  Confidence and suggested direction (lower / higher / uphold) are structured
+  outputs so the next phase can process them programmatically.
+
+  WHY: A single judge can be anchored, over-generous, or systematically
+  biased in one direction. The adversarial pass stress-tests each score from
+  the opposite angle before any final number is committed to. The higher
+  temperature (0.4 vs 0.3) is intentional — you want the challenger to
+  think more laterally.
+
+
+  Phase 4 — Reconciliation  (flash, temp 0.3-0.4)
+  ─────────────────────────────────────────────────
+  The final LLM call receives: the original scores (with evidence), the
+  adversarial challenges, and the claims summary. Its job is to produce
+  calibrated final scores with explicit reasoning for any adjustment, plus
+  overall feedback and a one-phrase verdict.
+
+  Adjustments are bounded in the prompt: typically +/-1, never more than +/-2.
+  This prevents the reconciler from doing a full re-evaluation; it is
+  only moderating between two existing positions.
+
+  WHY: Without reconciliation, the adversarial phase is noise — it has no
+  way to actually affect the output. By making reconciliation explicit and
+  structured, every score adjustment is traceable to a specific challenge
+  argument. The final output tells you not just what the score is, but whether
+  it was adjusted and why.
+
+
+────────────────────────────────────────────────────────────────────────────────
+HOW THE MULTI-PASS APPROACH DIFFERS FROM PROMPT FAN-OUT
+────────────────────────────────────────────────────────────────────────────────
+
+  Prompt Fan-Out (the naive approach):
+    Send one prompt: "Score this submission on criteria A, B, C, D, E."
+    Get one JSON blob back with all scores.
+    PROBLEMS: Score bleeding (earlier criteria bias later ones), shallow
+    per-dimension output, no adversarial check, no claim tracing.
+
+  Multi-Pass with Isolated Calls (what we do):
+    Phase 1 extracts and verifies all factual claims first.
+    Phase 2 runs N calls in parallel — one per dimension — each with its
+    own scoped system prompt. Scores are genuinely independent.
+    Phase 3 runs an adversarial review as a separate agent persona.
+    Phase 4 reconciles. Final scores are the result of a structured debate,
+    not a one-shot guess.
+
+  The cost of this approach is more LLM calls (and thus more tokens and
+  latency). The rate limiter was built specifically to manage this.
+
+  The benefit: output quality, auditability, and resistance to hallucination
+  are dramatically higher. Evidence quotes link every score back to actual
+  text from the submission, and claim verification flags unsubstantiated
+  assertions before they can inflate a score.
+
+
+────────────────────────────────────────────────────────────────────────────────
+RESILIENCE & RATE LIMITING — HOW WE STAY ALIVE UNDER LOAD
+────────────────────────────────────────────────────────────────────────────────
+
+The LLM client (server/engine/llm-client.js) implements three layers of
+protection, all transparent to the calling code.
+
+  Layer 1 — Per-Model Sliding Window Rate Limiter
+  ─────────────────────────────────────────────────
+  Each model (primary and lite) has its own request history (timestamps of
+  the last 60 seconds) and a queue (Promise chain). Every outgoing call must
+  pass through waitForRateLimit() before it is fired.
+
+  The limiter:
+  • Cleans timestamps older than 60 seconds.
+  • If the window is full (>= RPM cap), it waits until the oldest call falls
+    outside the window, then resumes.
+  • On the free tier, it also enforces a 2.5-second minimum gap between
+    calls to avoid concurrent bursts hitting 429 simultaneously.
+  • The queue serialises the rate limit check itself — so two parallel
+    calls can't both think the window is empty and both fire at once.
+
+  RPM defaults: 15 for the primary model, 30 for the lite model.
+  Override via GEMINI_MAX_RPM in .env (e.g. 1000 for paid tier).
+
+  Layer 2 — API-Aware Retry on 429
+  ─────────────────────────────────
+  If a 429 (RESOURCE_EXHAUSTED) actually escapes the rate limiter (it can
+  happen at cold-start or if the API's own counters differ), the client:
+  • Parses the retryDelay field from Google's error response (the API often
+    tells you exactly how long to wait — e.g., "retryDelay": "52s").
+  • Falls back to an escalating delay if no hint is given: 20s -> 35s -> 55s
+    -> 65s (capped at 65s).
+  • Retries up to 5 times before giving up.
+
+  Layer 3 — Exponential Backoff on Other Errors
+  ───────────────────────────────────────────────
+  Non-rate-limit errors (network blips, transient 5xx) are retried with
+  exponential backoff: 500ms x 2^attempt. Up to maxRetries attempts.
+
+  Auth errors (API_KEY, PERMISSION_DENIED) are never retried — they fail
+  immediately with a clear error message, propagated all the way to the HTTP
+  layer which returns a 401.
+
+  WHY this three-layer approach:
+  Parallel LLM calls are the source of resilience pressure. When Phase 2
+  fires 5 requests at once, they all hit the rate limiter within milliseconds
+  of each other. Without serialised queuing, they'd all pass the limit check
+  simultaneously and all get 429ed. The serialised queue + sliding window
+  means they spread out automatically, even when called with Promise.all().
+
+
+────────────────────────────────────────────────────────────────────────────────
+TWO MODELS, TWO JOBS
+────────────────────────────────────────────────────────────────────────────────
+
+  gemini-2.5-flash  (primary)  — Used for all reasoning-heavy tasks:
+    Criteria/framework scoring (Phase 2), adversarial challenge (Phase 3),
+    reconciliation + verdict (Phase 4).
+    Temperature: 0.3 for scoring (deterministic), 0.4 for adversarial and
+    verdict (slight creativity for devil's advocate thinking).
+
+  gemini-flash-lite (lite)     — Used for structured extraction tasks:
+    Claim extraction (Phase 1, step A), claim verification (Phase 1, step B).
+    Temperature: 0.1 (near-deterministic — extraction should be consistent).
+
+  WHY two models: The lite model is cheaper and faster for pure extraction
+  tasks that don't need deep reasoning. Reserving the primary model for tasks
+  that require judgment means lower cost and faster execution overall, without
+  sacrificing quality where it matters.
+
+
+────────────────────────────────────────────────────────────────────────────────
+STRUCTURED JSON OUTPUT — NO REGEX, NO GUESSING
+────────────────────────────────────────────────────────────────────────────────
+
+Every LLM call uses Gemini's constrained generation (responseMimeType:
+'application/json' + responseSchema). This means the model is literally
+forced to output JSON that matches the declared schema — it cannot produce
+free-form text.
+
+Every module defines its own schema co-located with its prompt:
+  CRITERION_RESPONSE_SCHEMA      — hackathon/prompts.js
+  HACKATHON_CHALLENGER_SCHEMA    — shared/challenger.js
+  RECONCILIATION_RESPONSE_SCHEMA — hackathon/prompts.js
+  RICE/MARKET/MOAT/BUSINESS/
+  RISK_RESPONSE_SCHEMA           — startup/prompts.js
+  VERDICT_RESPONSE_SCHEMA        — startup/prompts.js
+
+WHY: Parsing LLM JSON with regex is fragile. Constrained generation
+eliminates an entire class of bugs (malformed JSON, missing fields, wrong
+types). The client still tries JSON.parse() as a final safety net, but it
+should never fail in practice.
+
+
+────────────────────────────────────────────────────────────────────────────────
+STORAGE — SIMPLE FILESYSTEM, NO DATABASE
+────────────────────────────────────────────────────────────────────────────────
+
+Results are saved as plain .json files under the /evaluations directory:
+
+  evaluations/
+    hackathon/
+      YYYY-MM-DD_problem-slug/
+        sub_1234.json
+        sub_5678.json
+    startup/
+      YYYY-MM-DD_pitch-slug.json
+
+WHY no database: The workload is write-once, read-rarely. A database would
+add operational complexity (connection management, migrations, schema) with
+no real benefit for this use case. JSON files are human-readable, trivially
+backed up, and zero-dependency.
+
+
+────────────────────────────────────────────────────────────────────────────────
+STARTUP FRAMEWORKS — WHAT EACH ONE DOES
+────────────────────────────────────────────────────────────────────────────────
+
+  RICE Score
+    Reach x Impact x Confidence / Effort. Scores each component 1-10
+    and computes a composite RICE number. Good for comparing ideas on
+    potential vs. execution cost.
+
+  Market Viability (TAM / SAM / SOM)
+    Classic market sizing. TAM = the broadest possible market. SAM = the
+    realistic addressable slice. SOM = what this startup can actually capture
+    in 1-2 years. Flags missing market data.
+
+  Competitive Moat (simplified Porter's Five Forces)
+    Looks at barriers to entry, existing alternatives, substitute risk, and
+    buyer power. Answers: "Can a well-funded competitor copy this in 6 months?"
+
+  Business Model Coherence
+    Revenue model clarity, customer segment definition, cost awareness, and
+    unit economics. Answers: "Does the money side of this make sense?"
+
+  Risk Assessment
+    Identifies and rates technical, market, execution, regulatory, and
+    financial risks — with likelihood, severity, and whether the pitch
+    acknowledges each one.
+
+  After all five run in parallel, the adversarial pass challenges the
+  weakest assessments, and the verdict synthesises across all frameworks
+  into a single investment recommendation with "proceed if" / "walk away if"
+  conditions.
+
+
+────────────────────────────────────────────────────────────────────────────────
+HACKATHON CRITERIA — WHAT EACH ONE LOOKS FOR
+────────────────────────────────────────────────────────────────────────────────
+
+  Problem Understanding  (weight 2.0)
+    Does the submission solve the right problem? Does it address the stated
+    audience and constraints, or did the team go off on a tangent?
+
+  Solution Quality  (weight 2.0)
+    Is the proposed solution logically sound and architecturally coherent?
+    Does the approach actually follow from the problem?
+
+  Innovation & Creativity  (weight 1.5)
+    Is there a novel angle? Novelty must also be sensible — creative but
+    impractical scores low.
+
+  Feasibility & Practicality  (weight 1.5)
+    Could this realistically be built? Are technical assumptions grounded?
+    Flags hand-waving.
+
+  Completeness & Depth  (weight 1.0)
+    Has the team thought through edge cases, failure modes, UX, scalability?
+    Or is it surface-level?
+
+  Criteria and weights are fully configurable per request — judges can
+  override the defaults via the API.
+
+  The final score is a weighted average: SUM(score x weight) / SUM(weight),
+  rounded to two decimal places.
+
+
+────────────────────────────────────────────────────────────────────────────────
+KEY DESIGN PRINCIPLES (APPLIED THROUGHOUT)
+────────────────────────────────────────────────────────────────────────────────
+
+  1. Isolation over aggregation
+     Each dimension is scored in its own LLM call. This prevents cross-
+     contamination and produces richer, more specific per-dimension output.
+
+  2. Evidence first
+     Claims are extracted and verified BEFORE any scoring happens. Every
+     score references actual evidence from the text, not the model's priors.
+
+  3. Adversarial by design
+     A built-in Devil's Advocate phase exists to stress-test initial scores.
+     The system is structured to disagree with itself before producing a
+     final answer.
+
+  4. Structured output everywhere
+     No free-form text parsing. Every LLM call enforces a JSON schema.
+     The entire pipeline is statically typed at the prompt level.
+
+  5. Graceful degradation under rate limits
+     The system never crashes on 429 errors. It queues, waits, and retries
+     with API-specified delays. Paid-tier users can unlock full parallelism
+     by setting GEMINI_MAX_RPM.
+
+  6. Zero external dependencies for storage
+     No database, no cloud storage, no message queue. Files on disk. Simple
+     to run, simple to debug, simple to back up.
