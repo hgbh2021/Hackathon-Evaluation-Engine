@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HackEval — AI-Powered Evaluation Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-dark: #0a0a0f;
+      --bg-card: rgba(255,255,255,0.04);
+      --bg-card-hover: rgba(255,255,255,0.07);
+      --accent-1: #6c5ce7;
+      --accent-2: #00cec9;
+      --accent-3: #fd79a8;
+      --accent-4: #fdcb6e;
+      --accent-5: #55efc4;
+      --text-primary: #f0f0f5;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --border: rgba(255,255,255,0.08);
+      --glow-purple: rgba(108, 92, 231, 0.25);
+      --glow-cyan: rgba(0, 206, 201, 0.25);
+      --glow-pink: rgba(253, 121, 168, 0.2);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* ─── Slide Container ─── */
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .slide {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px 80px;
+      opacity: 0;
+      transform: translateX(60px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+      overflow-y: auto;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+    .slide.prev {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+
+    /* ─── Background Effects ─── */
+    .slide::before {
+      content: '';
+      position: fixed;
+      top: -40%; left: -20%;
+      width: 60vw; height: 60vw;
+      background: radial-gradient(circle, var(--glow-purple) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .slide::after {
+      content: '';
+      position: fixed;
+      bottom: -30%; right: -15%;
+      width: 50vw; height: 50vw;
+      background: radial-gradient(circle, var(--glow-cyan) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ─── Typography ─── */
+    .slide-number {
+      position: absolute;
+      top: 30px; right: 40px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+    h1 {
+      font-size: 3.2rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    h3 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--accent-2);
+    }
+    p, li {
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+    .subtitle {
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+    }
+    .highlight { color: var(--accent-2); font-weight: 600; }
+    .highlight-purple { color: var(--accent-1); font-weight: 600; }
+    .highlight-pink { color: var(--accent-3); font-weight: 600; }
+    .highlight-yellow { color: var(--accent-4); font-weight: 600; }
+    .highlight-green { color: var(--accent-5); font-weight: 600; }
+
+    /* ─── Gradient Text ─── */
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 50%, var(--accent-3) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .gradient-text-2 {
+      background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent-5) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .gradient-text-3 {
+      background: linear-gradient(135deg, var(--accent-3) 0%, var(--accent-4) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ─── Cards & Containers ─── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+    }
+    .card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255,255,255,0.12);
+      transform: translateY(-2px);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .flex-row { display: flex; gap: 20px; align-items: flex-start; }
+
+    /* ─── Tags & Badges ─── */
+    .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .tag-purple { background: rgba(108,92,231,0.2); color: var(--accent-1); border: 1px solid rgba(108,92,231,0.3); }
+    .tag-cyan { background: rgba(0,206,201,0.15); color: var(--accent-2); border: 1px solid rgba(0,206,201,0.3); }
+    .tag-pink { background: rgba(253,121,168,0.15); color: var(--accent-3); border: 1px solid rgba(253,121,168,0.3); }
+    .tag-yellow { background: rgba(253,203,110,0.15); color: var(--accent-4); border: 1px solid rgba(253,203,110,0.3); }
+    .tag-green { background: rgba(85,239,196,0.15); color: var(--accent-5); border: 1px solid rgba(85,239,196,0.3); }
+
+    /* ─── Pipeline Diagram ─── */
+    .pipeline {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      margin: 24px 0;
+    }
+    .pipeline-step {
+      flex: 1;
+      padding: 20px 18px;
+      border: 1px solid var(--border);
+      position: relative;
+      backdrop-filter: blur(8px);
+      transition: all 0.3s ease;
+    }
+    .pipeline-step:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+    .pipeline-step:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+    .pipeline-step:hover { background: var(--bg-card-hover); }
+    .pipeline-arrow {
+      position: absolute;
+      right: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      font-size: 0.8rem;
+      color: var(--accent-2);
+    }
+    .pipeline-step .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+    }
+    .pipeline-step h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .pipeline-step p {
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+    .pipeline-step .step-model {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent-1);
+    }
+    .step-bg-1 { background: rgba(108,92,231,0.06); }
+    .step-bg-2 { background: rgba(0,206,201,0.06); }
+    .step-bg-3 { background: rgba(253,121,168,0.06); }
+    .step-bg-4 { background: rgba(253,203,110,0.06); }
+
+    /* ─── Comparison Table ─── */
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 20px 0;
+    }
+    .comparison-col {
+      padding: 28px;
+    }
+    .comparison-col.bad {
+      background: rgba(253,121,168,0.05);
+      border-right: 1px solid var(--border);
+    }
+    .comparison-col.good {
+      background: rgba(85,239,196,0.05);
+    }
+    .comparison-col h3 {
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+    }
+    .comparison-col.bad h3 { color: var(--accent-3); }
+    .comparison-col.good h3 { color: var(--accent-5); }
+    .comparison-col ul {
+      list-style: none;
+      padding: 0;
+    }
+    .comparison-col li {
+      font-size: 0.9rem;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .comparison-col li:last-child { border: none; }
+    .comparison-col li .icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .comparison-col.bad li .icon { color: var(--accent-3); }
+    .comparison-col.good li .icon { color: var(--accent-5); }
+
+    /* ─── Code Block ─── */
+    .code-block {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      overflow-x: auto;
+    }
+    .code-block .kw { color: var(--accent-1); }
+    .code-block .fn { color: var(--accent-2); }
+    .code-block .str { color: var(--accent-5); }
+    .code-block .cm { color: var(--text-muted); }
+    .code-block .num { color: var(--accent-4); }
+
+    /* ─── Framework Cards ─── */
+    .fw-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    .fw-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    }
+    .fw-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 1.4rem;
+    }
+    .fw-card h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .fw-card p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ─── List Styles ─── */
+    .feature-list {
+      list-style: none;
+      padding: 0;
+    }
+    .feature-list li {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.95rem;
+    }
+    .feature-list li:last-child { border: none; }
+    .feature-list .bullet {
+      flex-shrink: 0;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      margin-top: 8px;
+    }
+
+    /* ─── Navigation ─── */
+    .nav {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 24px;
+      background: rgba(10,10,15,0.9);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      z-index: 100;
+    }
+    .nav button {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: all 0.2s;
+    }
+    .nav button:hover {
+      background: var(--accent-1);
+      border-color: var(--accent-1);
+    }
+    .nav button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    .nav button:disabled:hover {
+      background: transparent;
+      border-color: var(--border);
+    }
+    .dot-nav {
+      display: flex;
+      gap: 6px;
+    }
+    .dot-nav .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .dot-nav .dot.active {
+      background: var(--accent-1);
+      width: 24px;
+      border-radius: 4px;
+    }
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      min-width: 48px;
+      text-align: center;
+    }
+
+    /* ─── Architecture Diagram ─── */
+    .arch-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .arch-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+    }
+
+    /* ─── Techniques mini-cards ─── */
+    .technique-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .technique-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px;
+      height: 100%;
+    }
+    .technique-card.tc-1::before { background: var(--accent-1); }
+    .technique-card.tc-2::before { background: var(--accent-2); }
+    .technique-card.tc-3::before { background: var(--accent-3); }
+    .technique-card.tc-4::before { background: var(--accent-4); }
+    .technique-card.tc-5::before { background: var(--accent-5); }
+    .technique-card.tc-6::before { background: #74b9ff; }
+    .technique-card h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .technique-card p {
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+
+    /* ─── Stat box ─── */
+    .stat-box {
+      text-align: center;
+      padding: 20px;
+    }
+    .stat-box .stat-value {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .stat-box .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    /* ─── Title Slide special ─── */
+    .title-slide {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .title-slide h1 { font-size: 4rem; margin-bottom: 8px; }
+    .title-slide .subtitle { font-size: 1.5rem; max-width: 700px; }
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      background: rgba(108,92,231,0.15);
+      border: 1px solid rgba(108,92,231,0.3);
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--accent-1);
+      margin-bottom: 24px;
+    }
+
+    /* ─── Divider ─── */
+    .divider {
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      border-radius: 4px;
+      margin: 16px 0;
+    }
+
+    /* ─── Scroll fix for content-heavy slides ─── */
+    .slide-inner {
+      max-height: calc(100vh - 160px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .slide-inner::-webkit-scrollbar { width: 4px; }
+    .slide-inner::-webkit-scrollbar-track { background: transparent; }
+    .slide-inner::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+    /* ─── Table ─── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: var(--text-secondary);
+    }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* ─── Animations ─── */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(108,92,231,0.15); }
+      50% { box-shadow: 0 0 40px rgba(108,92,231,0.3); }
+    }
+    .float { animation: float 3s ease-in-out infinite; }
+    .glow { animation: pulse-glow 3s ease-in-out infinite; }
+    .mb-sm { margin-bottom: 12px; }
+    .mb-md { margin-bottom: 20px; }
+    .mb-lg { margin-bottom: 32px; }
+    .mt-sm { margin-top: 12px; }
+    .mt-md { margin-top: 20px; }
+
+    /* ─── Responsive scaling for smaller viewports ─── */
+    @media (max-width: 1200px) {
+      .slide { padding: 40px 50px; }
+      h1 { font-size: 2.4rem; }
+      h2 { font-size: 1.8rem; }
+      .title-slide h1 { font-size: 3rem; }
+      .grid-5 { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SLIDE 1 — TITLE
+       ════════════════════════════════════════════════════════════════════ -->
+  <div class="slide title-slide active" data-slide="0">
+    <div class="slide-number">01 / 12</div>
+    <div class="title-badge">⚡ Powered by Google Gemini</div>
+    <h1 class="gradient-text">HackEval Engine</h1>
+    <p class="subtitle">
+      An AI-powered, multi-pass evaluation engine for hackathon submissions
+      and startup pitches — built on adversarial self-review and evidence-backed scoring.
+    </p>
+    <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
+      <span class="tag tag-purple">Node.js + Express</span>
+      <span class="tag tag-cyan">React + Vite</span>
+      <span class="tag tag-pink">4-Phase Pipeline</span>
+      <span class="tag tag-green">Structured JSON Output</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SLIDE 2 — WHAT IS IT?
+       ════════════════════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="1">
+    <div class="slide-number">02 / 12</div>
+    <h2>What Is <span class="gradient-text">HackEval</span>?</h2>
+    <div class="divider"></div>
+    <p class="subtitle" style="font-size: 1.1rem; max-width: 800px;">
+      A local-first, LLM-powered evaluation engine with <span class="highlight">two modes</span> — each running
+      the same four-phase pipeline for deep, calibrated, evidence-backed assessments.
+    </p>
+
+    <div class="grid-2" style="margin-top: 16px;">
+      <div class="card" style="border-left: 3px solid var(--accent-1);">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
+          <div style="width: 42px; height: 42px; border-radius: 10px; background: rgba(108,92,231,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">🏆</div>
+          <h3 style="color: var(--accent-1); margin: 0;">Hackathon Evaluator</h3>
+        </div>
+        <ul class="feature-list">
+          <li><span class="bullet" style="background: var(--accent-1);"></span>Scores submissions against a configurable rubric (5 default criteria + custom)</li>
+          <li><span class="bullet" style="background: var(--accent-1);"></span>Judge-configurable weighted averages</li>
+          <li><span class="bullet" style="background: var(--accent-1);"></span>Per-criterion justifications with evidence quotes</li>
+          <li><span class="bullet" style="background: var(--accent-1);"></span>Sortable leaderboard across all submissions</li>
+        </ul>
+      </div>
+      <div class="card" style="border-left: 3px solid var(--accent-2);">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
+          <div style="width: 42px; height: 42px; border-radius: 10px; background: rgba(0,206,201,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">🚀</div>
+          <h3 style="color: var(--accent-2); margin: 0;">Startup Pitch Analyzer</h3>
+        </div>
+        <ul class="feature-list">
+          <li><span class="bullet" style="background: var(--accent-2);"></span>Analyzes pitches through 5 investor-grade frameworks</li>
+          <li><span class="bullet" style="background: var(--accent-2);"></span>Produces investment verdict with proceed/walk-away conditions</li>
+          <li><span class="bullet" style="background: var(--accent-2);"></span>Executive summary that stands alone from framework details</li>
+          <li><span class="bullet" style="background: var(--accent-2);"></span>No human weighting — fully objective assessment</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SLIDE 3 — THE FOUR-PHASE PIPELINE
+       ════════════════════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="2">
+    <div class="slide-number">03 / 12</div>
+    <h2>The <span class="gradient-text-2">Four-Phase</span> Pipeline</h2>
+    <div class="divider"></div>
+    <p style="margin-bottom: 24px; max-width: 750px;">Every evaluation — hackathon or startup — runs through the same four sequential phases. Each phase has a distinct role, model tier, and temperature.</p>
+
+    <div class="pipeline">
+      <div class="pipeline-step step-bg-1">
+        <div class="step-num">Phase 1</div>
+        <h4 style="color: var(--accent-1);">Claim Decomposition</h4>
+        <p>Extract every atomic claim → verify each as credible, unsubstantiated, contradictory, or vague</p>
+        <div class="step-model">gemini-flash-lite · temp 0.1</div>
+        <div class="pipeline-arrow">→</div>
+      </div>
+      <div class="pipeline-step step-bg-2">
+        <div class="step-num">Phase 2</div>
+        <h4 style="color: var(--accent-2);">Parallel Scoring</h4>
+        <p>N isolated LLM calls (one per criterion/framework) fired via <code style="font-family: var(--font-mono); color: var(--accent-5);">Promise.all()</code></p>
+        <div class="step-model">gemini-2.5-flash · temp 0.3</div>
+        <div class="pipeline-arrow">→</div>
+      </div>
+      <div class="pipeline-step step-bg-3">
+        <div class="step-num">Phase 3</div>
+        <h4 style="color: var(--accent-3);">Adversarial Challenge</h4>
+        <p>Devil's Advocate reviews all scores — challenges or upholds each with evidence-backed reasoning</p>
+        <div class="step-model">gemini-2.5-flash · temp 0.4</div>
+        <div class="pipeline-arrow">→</div>
+      </div>
+      <div class="pipeline-step step-bg-4">
+        <div class="step-num">Phase 4</div>
+        <h4 style="color: var(--accent-4);">Reconciliation</h4>
+        <p>Merges initial scores + adversarial challenges → calibrated final scores with bounded ±1-2 adjustments</p>
+        <div class="step-model">gemini-2.5-flash · temp 0.3</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top: 16px;">
+      <div class="card" style="padding: 16px 20px;">
+        <h4 style="font-size: 0.85rem; color: var(--accent-2); margin-bottom: 6px;">🔑 Key Invariant</h4>
+        <p style="font-size: 0.85rem;">Phase 1 always completes before Phase 2 begins. Claims context must exist before any scoring happens. Phases 3 and 4 are strictly sequential.</p>
+      </div>
+      <div class="card" style="padding: 16px 20px;">
+        <h4 style="font-size: 0.85rem; color: var(--accent-4); margin-bottom: 6px;">📊 Result</h4>
+        <p style="font-size: 0.85rem;">Every final score is the product of a structured debate — not a one-shot guess. Each adjustment is traceable to a specific adversarial argument.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SLIDE 4 — STARTUP FRAMEWORKS (1/2)
+       ════════════════════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="3">
+    <div class="slide-number">04 / 12</div>
+    <h2>Startup Evaluation <span class="gradient-text-3">Frameworks</span></h2>
+    <div class="divider"></div>
+    <p style="margin-bottom: 24px; max-width: 800px;">Five investor-grade analytical frameworks run in <span class="highlight">parallel isolation</span>. Each framework gets its own LLM call with scoped instructions, preventing cross-contamination.</p>
+
+    <div class="grid-5">
+      <div class="fw-card">
+        <div class="fw-icon" style="background: rgba(108,92,231,0.15);">📐</div>
+        <h4 style="color: var(--accent-1);">RICE Score</h4>
+        <p>Reach × Impact × Confidence ÷ Effort. Quantifies potential vs. execution cost.</p>
+      </div>
+      <div class="fw-card">
+        <div class="fw-icon" style="background: rgba(0,206,201,0.15);">🌍</div>
+        <h4 style="color: var(--accent-2);">Market Viability</h4>
+        <p>TAM → SAM → SOM funnel. Classic market sizing with gap detection.</p>
+      </div>
+      <div class="fw-card">
+        <div class="fw-icon" style="background: rgba(253,121,168,0.15);">🏰</div>
+        <h4 style="color: var(--accent-3);">Competitive Moat</h4>
+        <p>Simplified Porter's Five Forces. Barriers, alternatives, substitutes, buyer power.</p>
+      </div>
+      <div class="fw-card">
+        <div class="fw-icon" style="background: rgba(253,203,110,0.15);">💰</div>
+        <h4 style="color: var(--accent-4);">Business Model</h4>
+        <p>Revenue clarity, customer segments, cost awareness, unit economics.</p>
+      </div>
+      <div class="fw-card">
+        <div class="fw-icon" style="background: rgba(85,239,196,0.15);">⚠️</div>
+        <h4 style="color: var(--accent-5);">Risk Assessment</h4>
+        <p>Technical, market, execution, regulatory, financial risks with severity matrix.</p>
+      </div>
+    </div>
+
+    <div class="card mt-md" style="padding: 20px 24px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="font-size: 1.4rem;">⚖️</span>
+        <div>
+          <h4 style="font-size: 0.95rem; color: var(--accent-4); margin-bottom: 4px;">Final Investment Verdict</h4>
+          <p style="font-size: 0.85rem;">After all five frameworks + adversarial review + reconciliation → a single authoritative verdict: <code style="font-family: var(--font-mono); color: var(--accent-5);">strong_yes / lean_yes / neutral / lean_no / strong_no</code> with <span class="highlight-green">proceed_if</span> and <span class="highlight-pink">walk_away_if</span> conditions.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SLIDE 5 — FRAMEWORK DEEP DIVE
+       ════════════════════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="4">
+    <div class="slide-number">05 / 12</div>
+    <h2>Framework <span class="gradient-text">Deep Dive</span></h2>
+    <div class="divider"></div>
+
+    <div class="grid-2">
+      <!-- RICE -->
+      <div class="card" style="border-top: 3px solid var(--accent-1);">
+        <h3 style="color: var(--accent-1); font-size: 1.1rem;">📐 RICE Score — Prioritization</h3>
+        <table style="margin-top: 12px;">
+          <tr><th>Component</th><th>What it measures</th></tr>
+          <tr><td style="color: var(--accent-1); font-weight: 600;">Reach</td><td>How many people/businesses affected? Audience defined & sized?</td></tr>
+          <tr><td style="color: var(--accent-2); font-weight: 600;">Impact</td><td>Significance of change per user. Painkiller or vitamin?</td></tr>
+          <tr><td style="color: var(--accent-3); font-weight: 600;">Confidence</td><td>Evidence quality: interviews, data, prototypes, or assumptions?</td></tr>
+          <tr><td style="color: var(--accent-4); font-weight: 600;">Effort</td><td>MVP complexity. Awareness of technical challenges?</td></tr>
+        </table>
+        <p style="font-size: 0.8rem; margin-top: 10px; color: var(--text-muted);">Composite = (R × I × C) ÷ E — produces a single comparable number across pitches.</p>
+      </div>
+
+      <!-- Market Viability -->
+      <div class="card" style="border-top: 3px solid var(--accent-2);">
+        <h3 style="color: var(--accent-2); font-size: 1.1rem;">🌍 Market Viability — TAM / SAM / SOM</h3>
+        <div style="margin-top: 12px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span class="tag tag-cyan" style="font-size: 0.65rem;">TAM</span>
+            <p style="font-size: 0.85rem;">Total Addressable Market — broadest possible market. Checks plausibility of sizing claims.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span class="tag tag-purple" style="font-size: 0.65rem;">SAM</span>
+            <p style="font-size: 0.85rem;">Serviceable Addressable Market — realistic targetable slice. Evaluates segment definition.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span class="tag tag-green" style="font-size: 0.65rem;">SOM</span>
+            <p style="font-size: 0.85rem;">Serviceable Obtainable Market — actual capture in 1-2 years. Tests grounded realism.</p>
+          </div>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Also assesses market trend direction (growing/stable/declining) and flags missing data.</p>
+      </div>
+
+      <!-- Competitive Moat -->
+      <div class="card" style="border-top: 3px solid var(--accent-3);">
+        <h3 style="color: var(--accent-3); font-size: 1.1rem;">🏰 Competitive Moat — Porter's Five Forces</h3>
+        <ul class="feature-list" style="margin-top: 8px;">
+          <li><span class="bullet" style="background: var(--accent-3);"></span><strong style="color: var(--text-primary);">Barriers to Entry</strong> — IP, data advantage, network effects, regulation</li>
+          <li><span class="bullet" style="background: var(--accent-3);"></span><strong style="color: var(--text-primary);">Existing Alternatives</strong> — What customers use today, switching cost</li>
+          <li><span class="bullet" style="background: var(--accent-3);"></span><strong style="color: var(--text-primary);">Substitute Risk</strong> — Could a different solution type make this irrelevant?</li>
+          <li><span class="bullet" style="background: var(--accent-3);"></span><strong style="color: var(--text-primary);">Buyer Power</strong> — Price sensitivity, negotiation leverage, options count</li>
+        </ul>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 6px;">Core question: "Can a well-funded competitor copy this in 6 months?"</p>
+      </div>
+
+      <!-- Business Model + Risk -->
+      <div class="card" style="border-top: 3px solid var(--accent-4);">
+        <h3 style="color: var(--accent-4); font-size: 1.1rem;">💰 Business Model + ⚠️ Risk Assessment</h3>
+        <div style="margin-top: 8px;">
+          <p style="font-size: 0.85rem; margin-bottom: 10px;"><strong style="color: var(--text-primary);">Business Model:</strong> Revenue model clarity, customer segments, cost structure, unit economics. "Does the money side make sense?"</p>
+          <p style="font-size: 0.85rem; margin-bottom: 10px;"><strong style="color: var(--text-primary);">Risk Assessment:</strong> Identifies risks across 5 categories. Each risk rated by:</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <span class="tag tag-yellow" style="font-size: 0.65rem;">Likelihood</span>
+            <span class="tag tag-pink" style="font-size: 0.65rem;">Severity</span>
+            <span class="tag tag-green" style="font-size: 0.65rem;">Acknowledged in pitch?</span>
+          </div>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 10px;">Unacknowledged risks are specifically flagged — pitches that ignore their own risks are penalized.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SLIDE 6 — PROMPT FAN-OUT vs MULTI-PASS
+       ════════════════════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="5">
+    <div class="slide-number">06 / 12</div>
+    <h2>Why Not <span class="highlight-pink">Prompt Fan-Out</span>?</h2>
+    <div class="divider"></div>
+    <p style="margin-bottom: 20px; max-width: 750px;">A critical design decision: why our multi-pass isolated architecture is fundamentally different from — and superior to — the naive "score everything in one prompt" pattern.</p>
+
+    <div class="comparison">
+      <div class="comparison-col bad">
+        <h3>❌ Prompt Fan-Out (Naive)</h3>
+        <ul>
+          <li><span class="icon">✗</span>Single prompt: "Score criteria A, B, C, D, E" → one JSON blob</li>
+          <li><span class="icon">✗</span><strong style="color: var(--accent-3);">Score bleeding:</strong> a strong impression on Criterion A inflates scores for B, C, D, E</li>
+          <li><span class="icon">✗</span>Shallow per-dimension output — model loses track with too many simultaneous tasks</li>
+          <li><span class="icon">✗</span>No adversarial verification — scores go unchallenged</li>
+          <li><span class="icon">✗</span>No claim tracing — bold assertions accepted at face value</li>
+          <li><span class="icon">✗</span>Earlier criteria anchor the model's overall assessment</li>
+          <li><span class="icon">✗</span>One failure → entire evaluation lost</li>
+        </ul>
+      </div>
+      <div class="comparison-col good">
+        <h3>✅ Multi-Pass Isolated Scoring (HackEval)</h3>
+        <ul>
+          <li><span class="icon">✓</span>Phase 1 extracts & verifies all claims <strong style="color: var(--text-primary);">before</strong> any scoring</li>
+          <li><span class="icon">✓</span><strong style="color: var(--accent-5);">N isolated LLM calls</strong> — one per dimension with its own scoped system prompt</li>
+          <li><span class="icon">✓</span>Scores are genuinely independent — no cross-contamination</li>
+          <li><span class="icon">✓</span>Rich per-dimension output: evidence quotes, missing evidence, claim references</li>
+          <li><span class="icon">✓</span>Adversarial Devil's Advocate stress-tests every score</li>
+          <li><span class="icon">✓</span>Reconciliation produces scores that are the result of a <strong style="color: var(--text-primary);">structured debate</strong></li>
+          <li><span class="icon">✓</span>Individual failures don't cascade — each call retries independently</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 14px 20px; display: flex; align-items: center; gap: 12px;">
+      <span style="font-size: 1.2rem;">💡</span>
+      <p style="font-size: 0.85rem;"><strong style="color: var(--text-primary);">Trade-off:</strong> More LLM calls = more tokens & latency. But output quality, auditability, and hallucination resistance are <span class="highlight-green">dramatically higher</span>. The three-layer rate limiter was built specifically to manage this.</p>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SLIDE 7 — NOVEL TECHNIQUE #1: CLAIM DECOMPOSITION
+       ════════════════════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="6">
+    <div class="slide-number">07 / 12</div>
+    <h2>Novel Technique: <span class="gradient-text">Evidence-First Scoring</span></h2>
+    <div class="divider"></div>
+
+    <div class="grid-2">
+      <div>
+        <h3 style="color: var(--accent-1); margin-bottom: 16px;">🔬 Phase 1 — Claim Decomposition</h3>
+        <p style="margin-bottom: 16px;">Before any scoring happens, every factual assertion is extracted and independently verified. This creates an <span class="highlight">evidence map</span> that all downstream phases reference.</p>
+
+        <div class="code-block" style="margin-bottom: 16px;">
+          <span class="cm">// Extracted & verified claims injected into every scoring prompt</span><br>
+          <span class="str">[c1]</span> (technical, <span class="fn">credible</span>) "Redis caching for 10K req/s"<br>
+          <span class="str">[c2]</span> (market, <span class="kw">unsubstantiated</span>) "$50B market size"<br>
+          <span class="str">[c3]</span> (financial, <span class="kw">contradictory</span>) "premium pricing"<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">— contradicts c4: "lowest price in market"</span><br>
+          <span class="str">[c4]</span> (product, <span class="cm">vague</span>) "innovative AI solution"<br><br>
+          <span class="cm">Summary: 4 credible, 3 unsubstantiated, 1 contradictory, 2 vague</span>
+        </div>
+
+        <div class="card" style="padding: 14px 18px;">
+          <h4 style="font-size: 0.85rem; color: var(--accent-2); margin-bottom: 4px;">Why this matters</h4>
+          <p style="font-size: 0.8rem;">Judges and investors take bold claims at face value. By tagging claims <em>before</em> scoring, unsubstantiated assertions like "$10B TAM" can't inflate scores.</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="color: var(--accent-2); margin-bottom: 16px;">📝 Claims Context in Action</h3>
+        <p style="margin-bottom: 16px;">Every Phase 2 scoring prompt receives the claims context block. Scorers must reference <code style="font-family: var(--font-mono); color: var(--accent-5);">claim IDs</code> and factor in verification status.</p>
+
+        <div class="card" style="padding: 18px; margin-bottom: 12px;">
+          <h4 style="font-size: 0.85rem; color: var(--accent-4); margin-bottom: 8px;">Evidence Requirements per Score</h4>
+          <ul class="feature-list">
+            <li><span class="bullet" style="background: var(--accent-5);"></span><strong style="color: var(--text-primary); font-size: 0.9rem;">supporting_evidence</strong> — exact quotes with strength ratings (strong / moderate / weak)</li>
+            <li><span class="bullet" style="background: var(--accent-4);"></span><strong style="color: var(--text-primary); font-size: 0.9rem;">missing_evidence</strong> — what should be present but isn't</li>
+            <li><span class="bullet" style="background: var(--accent-1);"></span><strong style="color: var(--text-primary); font-size: 0.9rem;">claims_referenced</strong> — IDs linking back to Phase 1 verification</li>
+          </ul>
+        </div>
+
+        <div class="card" style="padding: 14px 18px; border-left: 3px solid var(--accent-3);">
+          <h4 style="font-size: 0.85rem; color: var(--accent-3); margin-bottom: 4px;">Dual-Model Design</h4>
+          <p style="font-size: 0.8rem;"><span class="highlight-purple">gemini-flash-lite</span> (temp 0.1) handles extraction — it's cheap, fast, and deterministic enough for structured extraction. <span class="highlight-purple">gemini-2.5-flash</span> (temp 0.3-0.4) handles all reasoning tasks.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SLIDE 8 — NOVEL TECHNIQUE #2: ADVERSARIAL SELF-REVIEW
+       ════════════════════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="7">
+    <div class="slide-number">08 / 12</div>
+    <h2>Novel Technique: <span class="gradient-text-3">Adversarial Self-Review</span></h2>
+    <div class="divider"></div>
+
+    <div class="grid-2">
+      <div>
+        <h3 style="color: var(--accent-3); margin-bottom: 16px;">😈 Phase 3 — Devil's Advocate</h3>
+        <p style="margin-bottom: 16px;">A separate LLM call — with a <span class="highlight-pink">different persona</span> and <span class="highlight-pink">higher temperature (0.4)</span> — stress-tests every score from the opposite angle.</p>
+
+        <div class="code-block" style="margin-bottom: 16px;">
+          <span class="cm">// The challenger outputs structured decisions</span><br>
+          {<br>
+          &nbsp;&nbsp;<span class="str">"challenges"</span>: [{<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"criterion"</span>: <span class="str">"Feasibility"</span>,<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"original_score"</span>: <span class="num">7</span>,<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"suggested_direction"</span>: <span class="kw">"lower"</span>,<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"confidence"</span>: <span class="str">"high"</span>,<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"challenge"</span>: <span class="str">"Claims sub-100ms</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">sync but c3 is unsubstantiated..."</span><br>
+          &nbsp;&nbsp;}]<br>
+          }
+        </div>
+
+        <div class="card" style="padding: 14px 18px;">
+          <h4 style="font-size: 0.85rem; color: var(--accent-4); margin-bottom: 4px;">Calibrated Skepticism</h4>
+          <p style="font-size: 0.8rem;">The challenger is told NOT to challenge everything. If a score is well-justified, it upholds it. Each challenge includes a confidence level and suggested direction.</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="color: var(--accent-4); margin-bottom: 16px;">⚖️ Phase 4 — Reconciliation</h3>
+        <p style="margin-bottom: 16px;">The reconciler acts as a <span class="highlight-yellow">senior judge</span> — weighing the initial score against the adversarial challenge and producing a final calibrated score.</p>
+
+        <div class="card" style="padding: 18px; margin-bottom: 12px; border-left: 3px solid var(--accent-4);">
+          <h4 style="font-size: 0.9rem; color: var(--text-primary); margin-bottom: 10px;">Bounded Adjustments</h4>
+          <ul class="feature-list">
+            <li><span class="bullet" style="background: var(--accent-5);"></span>Typical adjustment: <strong style="color: var(--accent-5);">±1 point</strong></li>
+            <li><span class="bullet" style="background: var(--accent-4);"></span>Maximum adjustment: <strong style="color: var(--accent-4);">±2 points</strong></li>
+            <li><span class="bullet" style="background: var(--accent-3);"></span>Every adjustment includes an <code style="font-family: var(--font-mono); color: var(--accent-3);">adjustment_reason</code></li>
+          </ul>
+        </div>
+
+        <div class="card" style="padding: 14px 18px; background: rgba(253,203,110,0.05);">
+          <h4 style="font-size: 0.85rem; color: var(--accent-5); margin-bottom: 4px;">Why this architecture works</h4>
+          <p style="font-size: 0.8rem;">Without reconciliation, adversarial review is just noise. By making it <strong style="color: var(--text-primary);">explicit and structured</strong>, every score tells you: what it was initially, whether it was challenged, and why it was (or wasn't) adjusted.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SLIDE 9 — NOVEL TECHNIQUE #3: RESILIENCE ARCHITECTURE
+       ════════════════════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="8">
+    <div class="slide-number">09 / 12</div>
+    <h2>Novel Technique: <span class="gradient-text-2">Three-Layer Resilience</span></h2>
+    <div class="divider"></div>
+    <p style="margin-bottom: 20px; max-width: 750px;">Parallel LLM calls create resilience pressure. When Phase 2 fires 5 requests at once, they all hit the API within milliseconds. A custom three-layer defense keeps the system alive.</p>
+
+    <div class="grid-3">
+      <div class="technique-card tc-1">
+        <h4 style="color: var(--accent-1);">Layer 1 — Serialized Sliding Window</h4>
+        <p>Per-model rate limiter with a <span class="highlight-purple">queued Promise chain</span>. Prevents two parallel callers from both passing the window check simultaneously.</p>
+        <div style="margin-top: 12px;">
+          <span class="tag tag-purple" style="font-size: 0.65rem;">15 RPM primary</span>
+          <span class="tag tag-cyan" style="font-size: 0.65rem; margin-left: 4px;">30 RPM lite</span>
+        </div>
+        <p style="font-size: 0.78rem; margin-top: 8px; color: var(--text-muted);">Free tier: enforces 2.5s minimum gap between calls to prevent concurrent burst 429s. Paid tier: disabled when RPM ≥ 100.</p>
+      </div>
+
+      <div class="technique-card tc-3">
+        <h4 style="color: var(--accent-3);">Layer 2 — API-Aware 429 Retry</h4>
+        <p>Parses <code style="font-family: var(--font-mono); color: var(--accent-5);">retryDelay</code> directly from Google's error response body — uses the API's own timing hint.</p>
+        <p style="font-size: 0.78rem; margin-top: 8px; color: var(--text-muted);">Fallback escalation: 20s → 35s → 55s → 65s (capped). Up to 5 retries with +2s safety buffer.</p>
+      </div>
+
+      <div class="technique-card tc-5">
+        <h4 style="color: var(--accent-5);">Layer 3 — Exponential Backoff</h4>
+        <p>Non-rate-limit errors (network blips, transient 5xx) retry with <code style="font-family: var(--font-mono); color: var(--accent-4);">500ms × 2^attempt</code>.</p>
+        <p style="font-size: 0.78rem; margin-top: 8px; color: var(--text-muted);">Auth errors (API_KEY, PERMISSION_DENIED) are <strong>never</strong> retried — they fail immediately with a clear message.</p>
+      </div>
+    </div>
+
+    <div class="code-block mt-md" style="max-height: 130px; overflow: hidden;">
+      <span class="cm">// The queue serialises the rate limit check — parallel calls spread out automatically</span><br>
+      <span class="kw">const</span> currentQueue = modelCallQueue.<span class="fn">get</span>(model) || Promise.<span class="fn">resolve</span>();<br>
+      <span class="kw">let</span> release;<br>
+      <span class="kw">const</span> nextInQueue = <span class="kw">new</span> <span class="fn">Promise</span>((resolve) => { release = resolve; });<br>
+      modelCallQueue.<span class="fn">set</span>(model, currentQueue.<span class="fn">then</span>(() => nextInQueue));<br>
+      <span class="kw">await</span> currentQueue; <span class="cm">// Wait for my turn</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SLIDE 10 — STRUCTURED OUTPUT & DUAL MODEL
+       ════════════════════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="9">
+    <div class="slide-number">10 / 12</div>
+    <h2>Novel Technique: <span class="gradient-text">Structured Output</span> & Dual-Model Design</h2>
+    <div class="divider"></div>
+
+    <div class="grid-2">
+      <div>
+        <h3 style="color: var(--accent-1); margin-bottom: 16px;">🔒 Constrained JSON Generation</h3>
+        <p style="margin-bottom: 16px;">Every LLM call uses Gemini's native <code style="font-family: var(--font-mono); color: var(--accent-5);">responseSchema</code> — the model is literally forced to output JSON matching the declared schema.</p>
+
+        <div class="code-block mb-md">
+          <span class="cm">// No regex. No free-form parsing. Ever.</span><br>
+          config: {<br>
+          &nbsp;&nbsp;responseMimeType: <span class="str">'application/json'</span>,<br>
+          &nbsp;&nbsp;responseSchema: <span class="fn">CRITERION_RESPONSE_SCHEMA</span>,<br>
+          }
+        </div>
+
+        <div class="card" style="padding: 16px;">
+          <h4 style="font-size: 0.85rem; color: var(--accent-2); margin-bottom: 6px;">Schema Co-location</h4>
+          <p style="font-size: 0.8rem;">Every schema is co-located with its prompt — no central schema registry. Each module owns its own schema. <code style="font-family: var(--font-mono); font-size: 0.75rem;">JSON.parse()</code> is still used as a final safety net.</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="color: var(--accent-2); margin-bottom: 16px;">🧠 Two Models, Two Jobs</h3>
+        <table>
+          <tr><th>Task</th><th>Model</th><th>Temp</th></tr>
+          <tr>
+            <td>Claim extraction</td>
+            <td><span class="tag tag-cyan" style="font-size: 0.65rem;">Lite</span></td>
+            <td style="font-family: var(--font-mono); color: var(--accent-4);">0.1</td>
+          </tr>
+          <tr>
+            <td>Claim verification</td>
+            <td><span class="tag tag-cyan" style="font-size: 0.65rem;">Lite</span></td>
+            <td style="font-family: var(--font-mono); color: var(--accent-4);">0.1</td>
+          </tr>
+          <tr>
+            <td>Criterion / Framework scoring</td>
+            <td><span class="tag tag-purple" style="font-size: 0.65rem;">Primary</span></td>
+            <td style="font-family: var(--font-mono); color: var(--accent-4);">0.3</td>
+          </tr>
+          <tr>
+            <td>Adversarial challenge</td>
+            <td><span class="tag tag-purple" style="font-size: 0.65rem;">Primary</span></td>
+            <td style="font-family: var(--font-mono); color: var(--accent-4);">0.4</td>
+          </tr>
+          <tr>
+            <td>Reconciliation / Verdict</td>
+            <td><span class="tag tag-purple" style="font-size: 0.65rem;">Primary</span></td>
+            <td style="font-family: var(--font-mono); color: var(--accent-4);">0.3</td>
+          </tr>
+        </table>
+
+        <div class="card mt-md" style="padding: 14px 18px;">
+          <h4 style="font-size: 0.85rem; color: var(--accent-4); margin-bottom: 4px;">Cost Optimization</h4>
+          <p style="font-size: 0.8rem;">Extraction = cheap model (no deep reasoning needed). Judgment = primary model. Result: <span class="highlight-green">lower cost + faster execution</span> without sacrificing quality where it matters.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SLIDE 11 — TECH STACK & ARCHITECTURE
+       ════════════════════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="10">
+    <div class="slide-number">11 / 12</div>
+    <h2>Tech Stack & <span class="gradient-text-2">Architecture</span></h2>
+    <div class="divider"></div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card mb-md" style="border-top: 3px solid var(--accent-1);">
+          <h3 style="color: var(--accent-1); font-size: 1rem; margin-bottom: 12px;">Backend — Node.js / Express</h3>
+          <ul class="feature-list">
+            <li><span class="bullet" style="background: var(--accent-1);"></span><strong style="color: var(--text-primary);">Runtime:</strong> Node.js with ES Modules</li>
+            <li><span class="bullet" style="background: var(--accent-1);"></span><strong style="color: var(--text-primary);">API:</strong> Express 4 — routes: /api/evaluate, /api/analyze, /api/history</li>
+            <li><span class="bullet" style="background: var(--accent-1);"></span><strong style="color: var(--text-primary);">LLM SDK:</strong> @google/genai (official Gemini JS SDK)</li>
+            <li><span class="bullet" style="background: var(--accent-1);"></span><strong style="color: var(--text-primary);">Concurrency:</strong> Promise.all() for parallel LLM calls</li>
+            <li><span class="bullet" style="background: var(--accent-1);"></span><strong style="color: var(--text-primary);">Storage:</strong> Plain filesystem (fs/promises) — zero DB dependency</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-top: 3px solid var(--accent-2);">
+          <h3 style="color: var(--accent-2); font-size: 1rem; margin-bottom: 12px;">Frontend — React / Vite</h3>
+          <ul class="feature-list">
+            <li><span class="bullet" style="background: var(--accent-2);"></span><strong style="color: var(--text-primary);">Framework:</strong> React 18 with JSX</li>
+            <li><span class="bullet" style="background: var(--accent-2);"></span><strong style="color: var(--text-primary);">Bundler:</strong> Vite (fast HMR + optimized build)</li>
+            <li><span class="bullet" style="background: var(--accent-2);"></span><strong style="color: var(--text-primary);">Styling:</strong> Vanilla CSS with custom design system</li>
+            <li><span class="bullet" style="background: var(--accent-2);"></span><strong style="color: var(--text-primary);">API Layer:</strong> fetch() wrappers in api.js</li>
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="color: var(--accent-5); margin-bottom: 12px;">📁 Project Structure</h3>
+        <div class="code-block" style="font-size: 0.78rem; line-height: 1.6;">
+          <span class="cm">root/</span><br>
+          ├── <span class="fn">server/</span><br>
+          │&nbsp;&nbsp; ├── index.js <span class="cm">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← Express app + routes</span><br>
+          │&nbsp;&nbsp; ├── config.js <span class="cm">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← dotenv config</span><br>
+          │&nbsp;&nbsp; └── <span class="fn">engine/</span><br>
+          │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ├── llm-client.js <span class="cm">&nbsp;&nbsp;&nbsp;← rate limiter + retry</span><br>
+          │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ├── <span class="fn">shared/</span><br>
+          │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; │&nbsp;&nbsp; ├── claim-extractor.js <span class="cm">← Phase 1</span><br>
+          │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; │&nbsp;&nbsp; └── challenger.js <span class="cm">&nbsp;&nbsp;&nbsp;&nbsp;← Phase 3</span><br>
+          │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ├── <span class="fn">hackathon/</span><br>
+          │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; │&nbsp;&nbsp; ├── evaluator.js <span class="cm">&nbsp;&nbsp;&nbsp;&nbsp;← 4-phase pipeline</span><br>
+          │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; │&nbsp;&nbsp; ├── prompts.js <span class="cm">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← prompts + schemas</span><br>
+          │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; │&nbsp;&nbsp; └── scorer.js <span class="cm">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← weighted math</span><br>
+          │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; └── <span class="fn">startup/</span><br>
+          │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ├── analyzer.js <span class="cm">&nbsp;&nbsp;&nbsp;&nbsp;← 4-phase pipeline</span><br>
+          │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; └── prompts.js <span class="cm">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← 5 frameworks + verdict</span><br>
+          └── <span class="fn">client/</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp; └── <span class="fn">src/</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ├── api.js, App.jsx<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ├── <span class="fn">pages/</span> <span class="cm">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← 6 UI screens</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; └── <span class="fn">components/</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       SLIDE 12 — DESIGN PRINCIPLES & SUMMARY
+       ════════════════════════════════════════════════════════════════════ -->
+  <div class="slide" data-slide="11">
+    <div class="slide-number">12 / 12</div>
+    <h2>Key Design <span class="gradient-text">Principles</span></h2>
+    <div class="divider"></div>
+
+    <div class="grid-3" style="margin-bottom: 24px;">
+      <div class="technique-card tc-1">
+        <h4 style="color: var(--accent-1);">1. Isolation Over Aggregation</h4>
+        <p>Each dimension scored in its own LLM call. Prevents cross-contamination. Produces richer, more specific per-dimension output.</p>
+      </div>
+      <div class="technique-card tc-2">
+        <h4 style="color: var(--accent-2);">2. Evidence First</h4>
+        <p>Claims extracted and verified BEFORE scoring. Every score references actual evidence — not the model's priors or assumptions.</p>
+      </div>
+      <div class="technique-card tc-3">
+        <h4 style="color: var(--accent-3);">3. Adversarial by Design</h4>
+        <p>Built-in Devil's Advocate stress-tests initial scores. The system is structured to disagree with itself before producing final output.</p>
+      </div>
+      <div class="technique-card tc-4">
+        <h4 style="color: var(--accent-4);">4. Structured Output Everywhere</h4>
+        <p>No free-form text parsing. Every LLM call enforces a JSON schema via Gemini's constrained generation. Zero regex.</p>
+      </div>
+      <div class="technique-card tc-5">
+        <h4 style="color: var(--accent-5);">5. Graceful Degradation</h4>
+        <p>Never crashes on 429 errors. Three-layer defense: sliding window → API-aware retry → exponential backoff.</p>
+      </div>
+      <div class="technique-card tc-6">
+        <h4 style="color: #74b9ff;">6. Zero External Dependencies</h4>
+        <p>No database, no cloud storage, no message queue. Files on disk. Simple to run, debug, and back up.</p>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 24px; text-align: center; border: 1px solid rgba(108,92,231,0.3); background: rgba(108,92,231,0.05);">
+      <h3 style="color: var(--text-primary); font-size: 1.3rem; margin-bottom: 8px;">
+        Multi-pass isolation + evidence-first scoring + adversarial self-review
+      </h3>
+      <p style="font-size: 1rem; color: var(--text-secondary); max-width: 700px; margin: 0 auto;">
+        = An evaluation engine where every score is the product of a <span class="highlight">structured debate</span>,
+        not a one-shot guess. Auditable, calibrated, hallucination-resistant.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     NAVIGATION
+     ════════════════════════════════════════════════════════════════════ -->
+<nav class="nav">
+  <button id="prevBtn" disabled onclick="navigate(-1)">←</button>
+  <div class="dot-nav" id="dotNav"></div>
+  <span class="slide-counter" id="slideCounter">1 / 12</span>
+  <button id="nextBtn" onclick="navigate(1)">→</button>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let currentSlide = 0;
+
+  // Build dot nav
+  const dotNav = document.getElementById('dotNav');
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goToSlide(i);
+    dotNav.appendChild(dot);
+  }
+
+  function updateSlide() {
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === currentSlide) s.classList.add('active');
+      else if (i < currentSlide) s.classList.add('prev');
+    });
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === currentSlide);
+    });
+    document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+    document.getElementById('prevBtn').disabled = currentSlide === 0;
+    document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+  }
+
+  function navigate(dir) {
+    const next = currentSlide + dir;
+    if (next >= 0 && next < totalSlides) {
+      currentSlide = next;
+      updateSlide();
+    }
+  }
+
+  function goToSlide(i) {
+    currentSlide = i;
+    updateSlide();
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); navigate(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); navigate(-1); }
+    else if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
+    else if (e.key === 'End') { e.preventDefault(); goToSlide(totalSlides - 1); }
+  });
+
+  // Touch swipe
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', (e) => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+  });
+</script>
+
+</body>
+</html>
