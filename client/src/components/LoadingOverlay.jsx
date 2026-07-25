@@ -1,70 +1,92 @@
+import { Sparkles, CheckCircle2, Loader2, Circle } from 'lucide-react';
+
 export default function LoadingOverlay({ steps = [], message = 'Processing...' }) {
   return (
-    <div className="card" style={{
+    <div className="card card-elevated" style={{
       textAlign: 'center',
-      background: 'var(--bg-card)',
-      border: '1px solid var(--border-primary)',
-      backdropFilter: 'blur(12px)',
-      WebkitBackdropFilter: 'blur(12px)',
+      maxWidth: '520px',
+      margin: '0 auto',
     }}>
-      <div className="flex flex-col items-center gap-lg" style={{ padding: 'var(--space-2xl) var(--space-lg)' }}>
-        {/* Glowing banana-themed spinner */}
+      <div className="flex flex-col items-center gap-lg" style={{ padding: 'var(--space-xl) var(--space-md)' }}>
+        {/* Pulsing Fable orb with inner rotating spinner */}
         <div style={{
-          width: '48px',
-          height: '48px',
-          borderRadius: '50%',
-          border: '3px solid var(--border-secondary)',
-          borderTopColor: 'var(--primary-400)',
-          animation: 'spin 0.8s linear infinite',
-          boxShadow: 'var(--shadow-glow-sm)',
-        }} />
+          position: 'relative',
+          width: '64px',
+          height: '64px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+          <div style={{
+            position: 'absolute',
+            inset: 0,
+            borderRadius: '50%',
+            background: 'var(--gradient-primary)',
+            filter: 'blur(16px)',
+            opacity: 0.6,
+            animation: 'pulseGlow 2s ease-in-out infinite',
+          }} />
+          <div style={{
+            position: 'relative',
+            width: '54px',
+            height: '54px',
+            borderRadius: '50%',
+            background: 'var(--bg-secondary)',
+            border: '2px solid var(--border-primary)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--text-accent)',
+          }}>
+            <Sparkles size={24} style={{ animation: 'spin 4s linear infinite' }} />
+          </div>
+        </div>
 
         <div>
-          <h3 style={{ marginBottom: 'var(--space-xs)', color: 'var(--text-primary)', fontSize: '1.1rem' }}>{message}</h3>
-          <p className="text-sm text-muted" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem' }}>
-            Estimated time: 10–30 seconds
+          <h3 style={{ marginBottom: 'var(--space-xs)', color: 'var(--text-primary)', fontSize: '1.2rem', fontWeight: 700 }}>
+            {message}
+          </h3>
+          <p className="text-sm text-muted text-mono" style={{ fontSize: '0.78rem' }}>
+            Multi-pass parallel LLM evaluation in progress...
           </p>
         </div>
 
         {steps.length > 0 && (
           <div style={{
             width: '100%',
-            maxWidth: '380px',
             display: 'flex',
             flexDirection: 'column',
-            gap: 'var(--space-xs)',
+            gap: '6px',
             textAlign: 'left',
             padding: 'var(--space-md)',
             background: 'var(--bg-secondary)',
-            borderRadius: 'var(--radius-md)',
+            borderRadius: 'var(--radius-lg)',
             border: '1px solid var(--border-secondary)',
           }}>
             {steps.map((step, i) => (
               <div key={i} style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 'var(--space-sm)',
-                padding: '6px 0',
+                gap: 'var(--space-md)',
+                padding: '6px var(--space-sm)',
+                borderRadius: 'var(--radius-sm)',
+                background: step.status === 'active' ? 'var(--bg-info-subtle)' : 'transparent',
                 color: step.status === 'done' ? 'var(--accent-400)' :
-                       step.status === 'active' ? 'var(--primary-400)' : 'var(--text-tertiary)',
+                       step.status === 'active' ? 'var(--text-accent)' : 'var(--text-tertiary)',
                 fontSize: '0.8125rem',
                 fontWeight: step.status === 'active' ? 600 : 400,
-                transition: 'color 0.2s',
+                transition: 'all var(--duration-fast)',
               }}>
-                <span style={{ width: '20px', textAlign: 'center', flexShrink: 0 }}>
-                  {step.status === 'done' ? '✓' : step.status === 'active' ? (
-                    <span style={{
-                      display: 'inline-block',
-                      width: '14px',
-                      height: '14px',
-                      borderRadius: '50%',
-                      border: '2px solid var(--border-secondary)',
-                      borderTopColor: 'var(--primary-400)',
-                      animation: 'spin 0.8s linear infinite',
-                    }} />
-                  ) : '○'}
+                <span style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                  {step.status === 'done' ? (
+                    <CheckCircle2 size={16} />
+                  ) : step.status === 'active' ? (
+                    <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
+                  ) : (
+                    <Circle size={16} style={{ opacity: 0.4 }} />
+                  )}
                 </span>
-                <span>{step.label}</span>
+                <span style={{ flex: 1 }}>{step.label}</span>
               </div>
             ))}
           </div>

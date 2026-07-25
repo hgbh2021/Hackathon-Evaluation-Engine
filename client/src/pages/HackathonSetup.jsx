@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { getHistory, getHackathonResults, deleteHackathonResult } from '../api';
+import { Sliders, Trash2, Plus, ArrowRight, History, Sparkles } from 'lucide-react';
 
 export default function HackathonSetup({ initialProblemStatement, initialCriteria, onComplete, onLoadSavedSession }) {
   const [problemStatement, setProblemStatement] = useState(initialProblemStatement || '');
@@ -101,14 +102,14 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
             border: '1px solid var(--border-info-subtle)',
             fontSize: '0.8125rem',
             color: 'var(--text-accent)',
-            fontWeight: 700,
+            fontWeight: 800,
           }}>1</span>
-          <span className="text-xs text-muted" style={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Step 1 of 2 • Setup Environment</span>
+          <span className="text-xs text-muted" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Step 1 of 2 • Setup Environment</span>
         </div>
-        <h1 className="gradient-text" style={{ fontSize: '2.25rem', fontWeight: 800, marginBottom: 'var(--space-xs)' }}>
+        <h1 className="gradient-text" style={{ fontSize: '2.5rem', fontWeight: 800, marginBottom: 'var(--space-xs)' }}>
           Hackathon Rubric Setup
         </h1>
-        <p className="text-sm">Configure the target problem statement and calibrate evaluation dimension weights.</p>
+        <p className="text-sm text-muted">Configure the target problem statement and calibrate evaluation dimension weights.</p>
       </div>
 
       <form onSubmit={handleSubmit}>
@@ -123,7 +124,7 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
               <textarea
                 id="problem-statement"
                 className="form-textarea"
-                style={{ flex: 1, minHeight: '340px', fontSize: '0.875rem', lineHeight: 1.6 }}
+                style={{ flex: 1, minHeight: '340px', fontSize: '0.9375rem', lineHeight: 1.6 }}
                 placeholder="Paste the details of the hackathon problem statement, requirements, and restrictions here. The AI evaluation engine uses this baseline context to score every project submission."
                 value={problemStatement}
                 onChange={(e) => setProblemStatement(e.target.value)}
@@ -132,10 +133,13 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
             </div>
 
             {savedSessions.length > 0 && (
-              <div style={{ marginTop: 'var(--space-lg)', padding: 'var(--space-md)', background: 'var(--bg-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-secondary)' }}>
+              <div style={{ marginTop: 'var(--space-lg)', padding: 'var(--space-md)', background: 'var(--bg-card)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-secondary)' }}>
                 <h3 style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-accent)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 'var(--space-md)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span>📜 Saved Sessions ({savedSessions.length})</span>
-                  <span className="text-xs text-muted font-mono" style={{ textTransform: 'none', fontWeight: 400 }}>Instant test</span>
+                  <span className="flex items-center gap-xs">
+                    <History size={16} />
+                    <span>Saved Sessions ({savedSessions.length})</span>
+                  </span>
+                  <span className="text-xs text-muted text-mono" style={{ textTransform: 'none', fontWeight: 400 }}>Instant reload</span>
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)', maxHeight: '240px', overflowY: 'auto' }}>
                   {savedSessions.map((item) => (
@@ -145,12 +149,13 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
                       style={{
                         padding: 'var(--space-sm) var(--space-md)',
                         background: 'var(--bg-secondary)',
-                        borderRadius: 'var(--radius-sm)',
+                        borderRadius: 'var(--radius-md)',
                         border: '1px solid var(--border-secondary)',
                         cursor: 'pointer',
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
+                        transition: 'all var(--duration-fast)',
                       }}
                     >
                       <div style={{ flex: 1, minWidth: 0, paddingRight: '8px' }}>
@@ -158,7 +163,7 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
                           <span className="font-bold text-xs" style={{ color: 'var(--text-primary)' }}>
                             {item.problemStatement ? item.problemStatement.substring(0, 45) + '...' : item.problemSlug}
                           </span>
-                          <span className="text-xs text-muted font-mono">{item.date}</span>
+                          <span className="text-xs text-muted text-mono">{item.date}</span>
                         </div>
                         <p className="text-xs text-muted" style={{ margin: '2px 0 0 0' }}>
                           {item.count} submission{item.count !== 1 ? 's' : ''} evaluated
@@ -168,9 +173,9 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
                         onClick={(e) => handleDeleteSession(item.problemSlug, e)}
                         className="btn btn-ghost btn-sm"
                         title="Delete evaluation session"
-                        style={{ color: 'var(--danger-400)', padding: '4px 8px', flexShrink: 0 }}
+                        style={{ color: 'var(--danger-400)', padding: '6px', flexShrink: 0 }}
                       >
-                        🗑️
+                        <Trash2 size={15} />
                       </button>
                     </div>
                   ))}
@@ -181,8 +186,9 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
 
           {/* Right Panel: Rubric Config List */}
           <div>
-            <h3 style={{ fontSize: '1rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 'var(--space-md)' }}>
-              Evaluation Dimensions
+            <h3 style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 'var(--space-md)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Sliders size={16} />
+              <span>Evaluation Dimensions</span>
             </h3>
             
             {/* Criteria rows cards list */}
@@ -192,13 +198,14 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
                   padding: 'var(--space-md)',
                   background: 'var(--bg-card)',
                   borderColor: 'var(--border-secondary)',
+                  borderRadius: 'var(--radius-lg)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 'var(--space-md)'
                 }}>
                   <div style={{ flex: 1 }}>
-                    <h4 style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '2px' }}>{c.name}</h4>
-                    <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', lineHeight: 1.4 }}>
+                    <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '2px' }}>{c.name}</h4>
+                    <p style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', lineHeight: 1.4 }}>
                       {c.description}
                     </p>
                   </div>
@@ -210,14 +217,14 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
                       type="number"
                       className="form-input weight-input"
                       style={{
-                        width: '70px',
+                        width: '72px',
                         textAlign: 'center',
                         fontSize: '0.875rem',
-                        fontWeight: 600,
+                        fontWeight: 700,
                         padding: '6px',
                         background: 'var(--bg-secondary)',
                         borderColor: 'var(--border-primary)',
-                        borderRadius: 'var(--radius-sm)'
+                        borderRadius: 'var(--radius-md)'
                       }}
                       value={c.weight}
                       onChange={(e) => handleWeightChange(i, e.target.value)}
@@ -237,24 +244,24 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
                       background: 'none',
                       border: 'none',
                       color: 'var(--danger-400)',
-                      fontSize: '1.25rem',
                       cursor: criteria.length > 1 ? 'pointer' : 'not-allowed',
-                      opacity: criteria.length > 1 ? 0.7 : 0.3,
+                      opacity: criteria.length > 1 ? 0.7 : 0.2,
                       padding: '4px',
                       transition: 'opacity var(--duration-fast)',
                       flexShrink: 0
                     }}
                   >
-                    ×
+                    <Trash2 size={16} />
                   </button>
                 </div>
               ))}
             </div>
 
             {/* Add custom criterion box */}
-            <div className="card" style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-secondary)', padding: 'var(--space-md)' }}>
-              <h4 style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 'var(--space-md)' }}>
-                + Add Custom Rubric Criterion
+            <div className="card" style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-secondary)', borderRadius: 'var(--radius-lg)', padding: 'var(--space-md)' }}>
+              <h4 style={{ fontSize: '0.8125rem', color: 'var(--text-accent)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 'var(--space-md)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Plus size={15} />
+                <span>Add Custom Rubric Criterion</span>
               </h4>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
                 <input
@@ -263,7 +270,7 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
                   placeholder="Criterion Name (e.g. UX Excellence)"
                   value={newCriterionName}
                   onChange={(e) => setNewCriterionName(e.target.value)}
-                  style={{ fontSize: '0.8125rem', padding: '10px' }}
+                  style={{ fontSize: '0.875rem', padding: '10px 14px' }}
                 />
                 <input
                   type="text"
@@ -271,16 +278,17 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
                   placeholder="Justification guidance details..."
                   value={newCriterionDesc}
                   onChange={(e) => setNewCriterionDesc(e.target.value)}
-                  style={{ fontSize: '0.8125rem', padding: '10px' }}
+                  style={{ fontSize: '0.875rem', padding: '10px 14px' }}
                 />
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   onClick={handleAddCriterion}
                   disabled={!newCriterionName.trim()}
-                  style={{ width: 'fit-content', alignSelf: 'flex-end', padding: '6px 16px' }}
+                  style={{ width: 'fit-content', alignSelf: 'flex-end', padding: '8px 16px' }}
                 >
-                  Add Dimension
+                  <Plus size={14} />
+                  <span>Add Dimension</span>
                 </button>
               </div>
             </div>
@@ -298,7 +306,7 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
           gap: 'var(--space-md)'
         }}>
           <p className="text-sm text-muted">
-            {criteria.length} dimensions configured • Total weight sum: <span style={{ color: 'var(--text-accent)', fontWeight: 600 }}>{criteria.reduce((s, c) => s + c.weight, 0).toFixed(1)}</span>
+            {criteria.length} dimensions configured • Total weight sum: <span style={{ color: 'var(--text-accent)', fontWeight: 700 }}>{criteria.reduce((s, c) => s + c.weight, 0).toFixed(1)}</span>
           </p>
           <button
             type="submit"
@@ -307,7 +315,8 @@ export default function HackathonSetup({ initialProblemStatement, initialCriteri
             id="start-evaluation"
             style={{ cursor: isValid ? 'pointer' : 'not-allowed' }}
           >
-            Next: Submission Entry
+            <span>Next: Submission Entry</span>
+            <ArrowRight size={18} />
           </button>
         </div>
       </form>
