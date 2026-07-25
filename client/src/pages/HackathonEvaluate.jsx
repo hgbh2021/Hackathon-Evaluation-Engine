@@ -3,6 +3,7 @@ import { evaluateSubmission } from '../api';
 import { formatTime } from '../utils';
 import ScoreBadge from '../components/ScoreBadge';
 import LoadingOverlay from '../components/LoadingOverlay';
+import { ArrowLeft, Trophy, Play, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp, ShieldAlert, Sparkles, Plus, Search } from 'lucide-react';
 
 export default function HackathonEvaluate({ problemStatement, criteria, results, onResultAdded, onViewLeaderboard, onBack }) {
   const [submissionText, setSubmissionText] = useState('');
@@ -60,12 +61,17 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
       {/* Page Header */}
       <div style={{ marginBottom: 'var(--space-xl)' }}>
         <div className="flex items-center gap-sm" style={{ marginBottom: 'var(--space-sm)' }}>
-          <button className="btn btn-ghost btn-sm" onClick={onBack} style={{ paddingLeft: 0 }}>← Back to Setup</button>
-          <span className="text-xs text-muted" style={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Step 2 of 2 • Deep Analysis</span>
+          <button className="btn btn-ghost btn-sm" onClick={onBack} style={{ paddingLeft: 0 }}>
+            <ArrowLeft size={16} />
+            <span>Back to Setup</span>
+          </button>
+          <span className="text-xs text-muted" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+            Step 2 of 2 • Deep Analysis Workspace
+          </span>
         </div>
         <div className="flex justify-between items-center" style={{ flexWrap: 'wrap', gap: 'var(--space-md)' }}>
           <div>
-            <h1 className="gradient-text" style={{ fontSize: '2rem', fontWeight: 800, margin: 0 }}>
+            <h1 className="gradient-text" style={{ fontSize: '2.25rem', fontWeight: 800, margin: 0 }}>
               Evaluate Submissions
             </h1>
             <p className="text-sm text-muted" style={{ marginTop: '2px' }}>
@@ -78,7 +84,8 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
               onClick={onViewLeaderboard}
               id="view-leaderboard"
             >
-              View Leaderboard ({results.length})
+              <Trophy size={16} />
+              <span>View Leaderboard ({results.length})</span>
             </button>
           )}
         </div>
@@ -95,11 +102,11 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
           <div className="split-layout">
             {/* Left Column: Overall Verdict Card */}
             <div>
-              <div className="card" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-primary)', position: 'sticky', top: '90px' }}>
+              <div className="card card-elevated" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-primary)', position: 'sticky', top: '90px' }}>
                 <div className="flex justify-between items-start" style={{ marginBottom: 'var(--space-lg)', borderBottom: '1px solid var(--border-secondary)', paddingBottom: 'var(--space-md)' }}>
                   <div>
-                    <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', margin: 0 }}>{lastResult.submissionId}</h3>
-                    <p className="text-xs text-muted" style={{ marginTop: '4px' }}>
+                    <h3 style={{ fontSize: '1.4rem', color: 'var(--text-primary)', margin: 0, fontWeight: 800 }}>{lastResult.submissionId}</h3>
+                    <p className="text-xs text-muted text-mono" style={{ marginTop: '4px' }}>
                       {formatTime(lastResult.evaluationTime)} • {lastResult.tokenUsage} tokens
                     </p>
                   </div>
@@ -110,15 +117,16 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                 <div style={{
                   padding: 'var(--space-md)',
                   background: 'var(--gradient-card)',
-                  borderRadius: 'var(--radius-md)',
+                  borderRadius: 'var(--radius-lg)',
                   border: '1px solid var(--border-primary)',
                   marginBottom: 'var(--space-md)',
                 }}>
                   <div className="flex items-center gap-sm" style={{ marginBottom: 'var(--space-sm)' }}>
+                    <Sparkles size={16} color="var(--text-accent)" />
                     <span className="text-xs font-bold" style={{ color: 'var(--text-accent)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                       RECONCILED VERDICT:
                     </span>
-                    <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    <span className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
                       {lastResult.verdict}
                     </span>
                   </div>
@@ -132,11 +140,13 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                   <div style={{
                     padding: 'var(--space-md)',
                     background: 'var(--bg-secondary)',
-                    borderRadius: 'var(--radius-md)',
+                    borderRadius: 'var(--radius-lg)',
                     marginBottom: 'var(--space-md)',
+                    border: '1px solid var(--border-secondary)',
                   }}>
-                    <div className="text-xs font-bold" style={{ color: 'var(--text-accent)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 'var(--space-sm)' }}>
-                      Claim Credibility Analysis
+                    <div className="text-xs font-bold flex items-center gap-xs" style={{ color: 'var(--text-accent)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 'var(--space-sm)' }}>
+                      <CheckCircle2 size={15} />
+                      <span>Claim Credibility Analysis</span>
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
                       {[
@@ -147,7 +157,7 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                       ].map(({ label, value, color }) => (
                         <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>{label}</span>
-                          <span className="font-mono font-bold text-sm" style={{ color }}>{value}</span>
+                          <span className="text-mono font-bold text-sm" style={{ color }}>{value}</span>
                         </div>
                       ))}
                     </div>
@@ -158,15 +168,16 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                 {lastResult.deepAnalysis?.keyGaps?.length > 0 && (
                   <div style={{
                     padding: 'var(--space-md)',
-                    background: 'rgba(244, 63, 94, 0.04)',
-                    border: '1px solid rgba(244, 63, 94, 0.12)',
-                    borderRadius: 'var(--radius-md)',
+                    background: 'rgba(244, 63, 94, 0.05)',
+                    border: '1px solid rgba(244, 63, 94, 0.2)',
+                    borderRadius: 'var(--radius-lg)',
                     marginBottom: 'var(--space-md)',
                   }}>
-                    <div className="text-xs font-bold" style={{ color: 'var(--danger-400)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 'var(--space-sm)' }}>
-                      Key Gaps Identified
+                    <div className="text-xs font-bold flex items-center gap-xs" style={{ color: 'var(--danger-400)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 'var(--space-sm)' }}>
+                      <AlertTriangle size={15} />
+                      <span>Key Gaps Identified</span>
                     </div>
-                    <ul style={{ margin: 0, paddingLeft: '16px' }}>
+                    <ul style={{ margin: 0, paddingLeft: '18px' }}>
                       {lastResult.deepAnalysis.keyGaps.map((gap, i) => (
                         <li key={i} className="text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: '4px' }}>{gap}</li>
                       ))}
@@ -179,19 +190,21 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                   <div style={{
                     padding: 'var(--space-md)',
                     background: 'var(--bg-secondary)',
-                    borderRadius: 'var(--radius-md)',
+                    borderRadius: 'var(--radius-lg)',
+                    border: '1px solid var(--border-secondary)',
                   }}>
-                    <div className="text-xs font-bold" style={{ color: 'var(--text-accent)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 'var(--space-sm)' }}>
-                      Adversarial Review
+                    <div className="text-xs font-bold flex items-center gap-xs" style={{ color: 'var(--text-accent)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 'var(--space-sm)' }}>
+                      <ShieldAlert size={15} />
+                      <span>Adversarial Review</span>
                     </div>
                     <div style={{ display: 'flex', gap: 'var(--space-md)', alignItems: 'center' }}>
                       <div>
-                        <span className="font-mono font-bold" style={{ fontSize: '1.2rem', color: 'var(--warm-400)' }}>{lastResult.deepAnalysis.challengeMeta.challenged_count}</span>
-                        <span className="text-xs text-muted" style={{ marginLeft: '4px' }}>challenged</span>
+                        <span className="text-mono font-bold" style={{ fontSize: '1.2rem', color: 'var(--warm-400)' }}>{lastResult.deepAnalysis.challengeMeta.challenged_count}</span>
+                        <span className="text-xs text-muted" style={{ marginLeft: '6px' }}>challenged</span>
                       </div>
                       <div>
-                        <span className="font-mono font-bold" style={{ fontSize: '1.2rem', color: 'var(--accent-400)' }}>{lastResult.deepAnalysis.challengeMeta.upheld_count}</span>
-                        <span className="text-xs text-muted" style={{ marginLeft: '4px' }}>upheld</span>
+                        <span className="text-mono font-bold" style={{ fontSize: '1.2rem', color: 'var(--accent-400)' }}>{lastResult.deepAnalysis.challengeMeta.upheld_count}</span>
+                        <span className="text-xs text-muted" style={{ marginLeft: '6px' }}>upheld</span>
                       </div>
                     </div>
                   </div>
@@ -210,16 +223,15 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                     padding: 'var(--space-md)',
                     background: 'var(--bg-card)',
                     borderColor: cs.was_adjusted ? 'var(--warm-400)' : 'var(--border-secondary)',
-                    borderWidth: cs.was_adjusted ? '1px' : '1px',
+                    borderRadius: 'var(--radius-lg)',
                   }}>
                     <div style={{ display: 'flex', gap: 'var(--space-md)', alignItems: 'flex-start' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
                         <ScoreBadge score={cs.score} size="md" />
                         {cs.was_adjusted && (
-                          <span className="text-xs" style={{
+                          <span className="text-xs text-mono" style={{
                             color: 'var(--warm-400)',
                             textDecoration: 'line-through',
-                            fontFamily: 'var(--font-mono)',
                           }}>
                             was {cs.original_score}
                           </span>
@@ -234,7 +246,7 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                                 fontSize: '0.625rem',
                                 padding: '2px 6px',
                                 borderRadius: 'var(--radius-full)',
-                                background: 'rgba(245, 158, 11, 0.1)',
+                                background: 'rgba(251, 191, 36, 0.15)',
                                 color: 'var(--warm-400)',
                                 fontWeight: 700,
                                 textTransform: 'uppercase',
@@ -243,7 +255,7 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                               </span>
                             )}
                           </div>
-                          <span className="text-xs text-muted font-mono" style={{ padding: '2px 6px', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-sm)' }}>
+                          <span className="text-xs text-muted text-mono" style={{ padding: '2px 8px', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-sm)' }}>
                             ×{cs.weight}
                           </span>
                         </div>
@@ -256,7 +268,7 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                           <div style={{
                             marginTop: 'var(--space-sm)',
                             padding: '8px 12px',
-                            background: 'rgba(245, 158, 11, 0.06)',
+                            background: 'rgba(251, 191, 36, 0.08)',
                             borderLeft: '3px solid var(--warm-400)',
                             borderRadius: '0 var(--radius-sm) var(--radius-sm) 0',
                             fontSize: '0.8125rem',
@@ -285,9 +297,9 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                                   fontSize: '0.625rem',
                                   padding: '2px 6px',
                                   borderRadius: 'var(--radius-full)',
-                                  background: ev.strength === 'strong' ? 'rgba(16, 185, 129, 0.1)' :
-                                    ev.strength === 'moderate' ? 'rgba(99, 102, 241, 0.1)' :
-                                    ev.strength === 'weak' ? 'rgba(245, 158, 11, 0.1)' : 'rgba(244, 63, 94, 0.1)',
+                                  background: ev.strength === 'strong' ? 'rgba(16, 185, 129, 0.12)' :
+                                    ev.strength === 'moderate' ? 'rgba(99, 102, 241, 0.12)' :
+                                    ev.strength === 'weak' ? 'rgba(251, 191, 36, 0.12)' : 'rgba(244, 63, 94, 0.12)',
                                   color: ev.strength === 'strong' ? 'var(--accent-400)' :
                                     ev.strength === 'moderate' ? 'var(--primary-400)' :
                                     ev.strength === 'weak' ? 'var(--warm-400)' : 'var(--danger-400)',
@@ -313,7 +325,7 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                               Missing Evidence
                             </div>
                             {cs.missing_evidence.map((m, j) => (
-                              <div key={j} className="text-xs" style={{ color: 'var(--text-tertiary)', marginBottom: '2px', paddingLeft: '8px', borderLeft: '2px solid rgba(244, 63, 94, 0.2)' }}>
+                              <div key={j} className="text-xs" style={{ color: 'var(--text-tertiary)', marginBottom: '2px', paddingLeft: '8px', borderLeft: '2px solid rgba(244, 63, 94, 0.3)' }}>
                                 {m}
                               </div>
                             ))}
@@ -337,22 +349,23 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                       alignItems: 'center',
                       padding: 'var(--space-md)',
                       background: 'var(--bg-secondary)',
-                      borderRadius: 'var(--radius-md)',
+                      borderRadius: 'var(--radius-lg)',
                       border: '1px solid var(--border-secondary)',
                     }}
                   >
-                    <span className="text-sm font-bold" style={{ color: 'var(--text-accent)' }}>
-                      🔍 Deep Analysis Artifacts
+                    <span className="text-sm font-bold flex items-center gap-xs" style={{ color: 'var(--text-accent)' }}>
+                      <Search size={16} />
+                      <span>Deep Analysis Artifacts</span>
                     </span>
                     <span className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
-                      {showDeepAnalysis ? '▲ Hide' : '▼ Show'}
+                      {showDeepAnalysis ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                     </span>
                   </button>
 
                   {showDeepAnalysis && (
                     <div style={{ marginTop: 'var(--space-md)', animation: 'fadeIn var(--duration-normal)' }}>
                       {/* Extracted Claims */}
-                      <div className="card" style={{ padding: 'var(--space-md)', background: 'var(--bg-card)', marginBottom: 'var(--space-md)' }}>
+                      <div className="card" style={{ padding: 'var(--space-md)', background: 'var(--bg-card)', marginBottom: 'var(--space-md)', borderRadius: 'var(--radius-lg)' }}>
                         <h4 className="text-sm font-bold" style={{ color: 'var(--text-primary)', marginBottom: 'var(--space-sm)' }}>
                           Extracted Claims ({lastResult.deepAnalysis.claims.totalClaims})
                         </h4>
@@ -360,10 +373,10 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                           {lastResult.deepAnalysis.claims.extracted.map((claim, i) => {
                             const verification = lastResult.deepAnalysis.claims.verified.find(v => v.id === claim.id);
                             const statusColors = {
-                              credible: { bg: 'rgba(16, 185, 129, 0.1)', color: 'var(--accent-400)' },
-                              unsubstantiated: { bg: 'rgba(245, 158, 11, 0.1)', color: 'var(--warm-400)' },
-                              contradictory: { bg: 'rgba(244, 63, 94, 0.1)', color: 'var(--danger-400)' },
-                              vague: { bg: 'rgba(148, 163, 184, 0.1)', color: 'var(--text-tertiary)' },
+                              credible: { bg: 'rgba(16, 185, 129, 0.12)', color: 'var(--accent-400)' },
+                              unsubstantiated: { bg: 'rgba(251, 191, 36, 0.12)', color: 'var(--warm-400)' },
+                              contradictory: { bg: 'rgba(244, 63, 94, 0.12)', color: 'var(--danger-400)' },
+                              vague: { bg: 'rgba(148, 163, 184, 0.12)', color: 'var(--text-tertiary)' },
                             };
                             const status = verification?.status || 'unknown';
                             const colors = statusColors[status] || statusColors.vague;
@@ -376,7 +389,7 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                                 padding: '8px 0',
                                 borderBottom: '1px solid var(--border-secondary)',
                               }}>
-                                <span className="font-mono text-xs" style={{ color: 'var(--text-tertiary)', flexShrink: 0, width: '24px' }}>{claim.id}</span>
+                                <span className="text-mono text-xs" style={{ color: 'var(--text-tertiary)', flexShrink: 0, width: '24px' }}>{claim.id}</span>
                                 <span style={{
                                   fontSize: '0.625rem',
                                   padding: '2px 6px',
@@ -416,28 +429,29 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
 
                       {/* Adversarial Challenges Detail */}
                       {lastResult.deepAnalysis.challenges?.length > 0 && (
-                        <div className="card" style={{ padding: 'var(--space-md)', background: 'var(--bg-card)' }}>
-                          <h4 className="text-sm font-bold" style={{ color: 'var(--text-primary)', marginBottom: 'var(--space-sm)' }}>
-                            ⚔️ Adversarial Challenges
+                        <div className="card" style={{ padding: 'var(--space-md)', background: 'var(--bg-card)', borderRadius: 'var(--radius-lg)' }}>
+                          <h4 className="text-sm font-bold flex items-center gap-xs" style={{ color: 'var(--text-primary)', marginBottom: 'var(--space-sm)' }}>
+                            <ShieldAlert size={16} color="var(--warm-400)" />
+                            <span>Adversarial Challenges</span>
                           </h4>
                           {lastResult.deepAnalysis.challenges.map((ch, i) => (
                             <div key={i} style={{
-                              padding: '8px 12px',
+                              padding: '10px 14px',
                               marginBottom: '8px',
-                              background: ch.suggested_direction === 'uphold' ? 'rgba(16, 185, 129, 0.04)' : 'rgba(245, 158, 11, 0.04)',
-                              border: `1px solid ${ch.suggested_direction === 'uphold' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.12)'}`,
+                              background: ch.suggested_direction === 'uphold' ? 'rgba(16, 185, 129, 0.05)' : 'rgba(251, 191, 36, 0.05)',
+                              border: `1px solid ${ch.suggested_direction === 'uphold' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(251, 191, 36, 0.15)'}`,
                               borderRadius: 'var(--radius-md)',
                             }}>
                               <div className="flex justify-between items-center" style={{ marginBottom: '4px' }}>
                                 <span className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>{ch.criterion}</span>
                                 <div className="flex gap-xs">
-                                  <span className="font-mono text-xs" style={{ color: 'var(--text-tertiary)' }}>was {ch.original_score}</span>
+                                  <span className="text-mono text-xs" style={{ color: 'var(--text-tertiary)' }}>was {ch.original_score}</span>
                                   <span style={{
                                     fontSize: '0.625rem',
                                     padding: '2px 6px',
                                     borderRadius: 'var(--radius-full)',
-                                    background: ch.suggested_direction === 'uphold' ? 'rgba(16, 185, 129, 0.1)' :
-                                      ch.suggested_direction === 'lower' ? 'rgba(244, 63, 94, 0.1)' : 'rgba(99, 102, 241, 0.1)',
+                                    background: ch.suggested_direction === 'uphold' ? 'rgba(16, 185, 129, 0.12)' :
+                                      ch.suggested_direction === 'lower' ? 'rgba(244, 63, 94, 0.12)' : 'rgba(99, 102, 241, 0.12)',
                                     color: ch.suggested_direction === 'uphold' ? 'var(--accent-400)' :
                                       ch.suggested_direction === 'lower' ? 'var(--danger-400)' : 'var(--primary-400)',
                                     fontWeight: 700,
@@ -462,11 +476,13 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
           {/* Action buttons footer */}
           <div className="flex gap-md justify-between" style={{ borderTop: '1px solid var(--border-secondary)', marginTop: 'var(--space-2xl)', paddingTop: 'var(--space-lg)' }}>
             <button className="btn btn-primary btn-lg" onClick={handleEvaluateAnother}>
-              + Evaluate Next Submission
+              <Plus size={18} />
+              <span>Evaluate Next Submission</span>
             </button>
             {results.length > 0 && (
               <button className="btn btn-secondary btn-lg" onClick={onViewLeaderboard}>
-                View Leaderboard ({results.length})
+                <Trophy size={18} />
+                <span>View Leaderboard ({results.length})</span>
               </button>
             )}
           </div>
@@ -482,6 +498,7 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                 borderColor: 'var(--border-secondary)',
                 borderLeft: '4px solid var(--text-accent)',
                 padding: 'var(--space-md)',
+                borderRadius: 'var(--radius-lg)',
                 position: 'sticky',
                 top: '90px'
               }}>
@@ -495,18 +512,18 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
             </div>
 
             {/* Right Column: Input entry card */}
-            <div className="card" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-primary)', padding: 'var(--space-xl)' }}>
+            <div className="card card-elevated" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-primary)', padding: 'var(--space-xl)', borderRadius: 'var(--radius-xl)' }}>
               <form onSubmit={handleEvaluate}>
                 <div className="form-group" style={{ marginBottom: 'var(--space-md)' }}>
                   <label className="form-label" htmlFor="submission-id">Submission ID</label>
                   <input
                     id="submission-id"
                     type="text"
-                    className="form-input"
+                    className="form-input text-mono"
                     value={submissionId}
                     onChange={(e) => setSubmissionId(e.target.value)}
                     placeholder="sub_001"
-                    style={{ maxWidth: '160px' }}
+                    style={{ maxWidth: '180px', fontWeight: 600 }}
                   />
                 </div>
 
@@ -518,7 +535,7 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                   <textarea
                     id="submission-text"
                     className="form-textarea"
-                    style={{ minHeight: '220px', fontSize: '0.875rem' }}
+                    style={{ minHeight: '220px', fontSize: '0.9375rem', lineHeight: 1.6 }}
                     placeholder="Paste the hackathon team's text submission here. Focus on details regarding implementation details, solution structure, constraints, and architecture designs..."
                     value={submissionText}
                     onChange={(e) => setSubmissionText(e.target.value)}
@@ -530,7 +547,7 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                   <div style={{
                     padding: 'var(--space-md)',
                     background: 'rgba(244, 63, 94, 0.08)',
-                    border: '1px solid rgba(244, 63, 94, 0.15)',
+                    border: '1px solid rgba(244, 63, 94, 0.2)',
                     borderRadius: 'var(--radius-md)',
                     color: 'var(--danger-400)',
                     fontSize: '0.875rem',
@@ -547,7 +564,8 @@ export default function HackathonEvaluate({ problemStatement, criteria, results,
                   id="evaluate-btn"
                   style={{ cursor: submissionText.trim() ? 'pointer' : 'not-allowed' }}
                 >
-                  Run Deep Evaluation
+                  <Play size={18} />
+                  <span>Run Deep Evaluation</span>
                 </button>
 
                 {/* Pipeline info */}
